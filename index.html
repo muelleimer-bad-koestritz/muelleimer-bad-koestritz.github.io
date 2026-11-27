@@ -398,7 +398,7 @@ async function cloudUpload(rec){
  if(!cloudOn)return false;
  try{let photo_url='';const d=rec.data;
   if(d.photo&&d.photo.startsWith('data:')){const blob=await (await fetch(d.photo)).blob();
-   const r=await fetch(`${SUPA_URL}/storage/v1/object/fotos/${rec.id}.jpg`,{method:'POST',headers:{...H,'Content-Type':'image/jpeg','x-upsert':'true'},body:blob});
+   const r=await fetch(`${SUPA_URL}/storage/v1/object/fotos/${rec.id}.jpg`,{method:'POST',headers:{...H,'Content-Type':'image/jpeg'},body:blob});
    if(!r.ok&&r.status!==409)throw new Error('foto '+r.status);photo_url=`${SUPA_URL}/storage/v1/object/public/fotos/${rec.id}.jpg`}
   else if(d.photo)photo_url=d.photo;
   const row={client_id:rec.id,created_at:rec.createdAt,kind:d.kind,state:d.state,lat:d.lat,lon:d.lon,street:d.street,ortsteil:d.ortsteil,note:d.note,photo_url};
