@@ -207,6 +207,7 @@ details.way summary span{margin-left:auto}
 .sw{position:relative;overflow:hidden}.sw>:last-child{position:relative;z-index:1;background:#fff;transition:transform .2s;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .sw .swdel{position:absolute;right:0;top:0;bottom:0;width:104px;border:0;background:#d9480f;color:#fff;font:inherit;font-weight:750;font-size:14.5px;line-height:1.2;cursor:pointer}
 .bins .sw{border-radius:12px}.list .sw>.row.cur{background:#fff6ef}
+.lsum{padding:12px 16px;font-size:14px;border-bottom:1px solid var(--line);background:#f7faf8}.lsum span{font-size:12.5px;color:var(--mut)}
 @media print{.nav,.actions,.loc{display:none}}
 </style></head><body>
 <div class="app" id="app">
@@ -316,7 +317,7 @@ function drawReports(){
   repLayer.addLayer(m)});
 }
 function canEdit(r){return true}
-let _delArm=null;window.delRep=async id=>{if(_delArm!==id){_delArm=id;toast('Zum Löschen nochmal tippen');setTimeout(()=>_delArm=null,4000);return}try{await col.remove(id);await cloudDelete(id);reports=reports.filter(r=>r.id!==id);refreshTour();toast('Gelöscht')}catch(e){toast('Löschen ging nicht: '+(e.code||e.message))}};
+let _delArm=null;window.delRep=id=>{if(_delArm!==id){_delArm=id;toast('Zum Löschen nochmal tippen');setTimeout(()=>_delArm=null,4000);return}_delArm=null;map.closePopup();delRepNow(id)};
 
 /* ---------- views ---------- */
 function binsTotal(){return N.bins-removedSet().size+reports.filter(r=>r.data.kind!=='container'&&r.data.state!=='fehlt').length}
@@ -349,8 +350,9 @@ function listView(){
  let h='',last='';const ci=curIdx();
  T.forEach((s,k)=>{const t=s.to;const o=s.kind==='leg'&&t.end?'ZURÜCK':(t.ortsteil||'Neu gemeldet').toUpperCase();if(o!==last){h+=`<div class="og">${esc(o)}</div>`;last=o}
   const del=s.kind==='rep'?`<button class="swdel" data-del="R:${s.r.id}">Löschen</button>`:(t.end?'':`<button class="swdel" data-del="H:${k}">Gibt es<br>nicht</button>`);
-  h+=`<div class="sw">${del}<div class="row ${S.done.includes(keyOf(s))?'done':''} ${k===ci?'cur':''}" data-k="${k}"><div class="num ${s.kind==='rep'?'new':''}">${s.kind==='rep'?'+':(t.end?'⌂':(dyn?k+1:t.n))}</div><div><div class="s">${esc(t.street)}</div><small>${s.kind==='rep'?'neu gemeldet':(t.end?'Ende':t.bins.length+' Mülleimer')}${t.walk>40?' · zu Fuß':''}</small></div><div class="k">${s.l?fm(s.l.dist):''}</div></div></div>`});
- return `<div class="list">${h}</div>`;
+  h+=`<div class="sw">${del}<div class="row ${S.done.includes(keyOf(s))?'done':''} ${k===ci?'cur':''}" data-k="${k}"><div class="num ${s.kind==='rep'?'new':''}">${s.kind==='rep'?'+':(t.end?'⌂':(dyn?k+1:t.n))}</div><div><div class="s">${esc(t.street)}</div><small>${s.kind==='rep'?'neu gemeldet':(t.end?'Ende':(n=>n.length===1?'1 Mülleimer · Nr. '+n[0].nr:n.length+' Mülleimer · Nr. '+n.map(b=>b.nr).join(', '))(liveBins(t)))}${t.walk>40?' · zu Fuß':''}</small></div><div class="k">${s.l?fm(s.l.dist):''}</div></div></div>`});
+ const hs=T.filter(x=>!(x.kind==='leg'&&x.to.end));
+ return `<div class="lsum"><b>${binsTotal()} Mülleimer</b> an ${hs.length} Halten${removedSet().size?` · ${removedSet().size} gibt es nicht`:''}<br><span>Manche Halte haben mehrere Mülleimer. Nach links wischen nimmt einen Halt raus.</span></div><div class="list">${h}</div>`;
 }
 let draft=null;
 function addView(){
@@ -384,10 +386,10 @@ function infoView(){
 }
 
 /* ---------- render ---------- */
-var render=function(fit){
+let lastTab=null;var render=function(fit){
  const v=document.getElementById('view');
- v.innerHTML=tab==='tour'?tourView():tab==='list'?listView():tab==='add'?addView():infoView();
- if(tab!=='add')v.scrollTop=0;
+ const keepY=v.scrollTop;v.innerHTML=tab==='tour'?tourView():tab==='list'?listView():tab==='add'?addView():infoView();
+ if(fit||tab!==lastTab)v.scrollTop=0;else v.scrollTop=keepY;lastTab=tab;
  document.getElementById('actions').style.display=tab==='tour'?'grid':'none';
  document.getElementById('bar').parentNode.style.display='block';
  const nh=T.filter(x=>!(x.kind==='leg'&&x.to.end)).length;
@@ -429,7 +431,8 @@ function wireSwipe(v){
   if(t==='R'){await delRepNow(id);return}
   const st=T[+id];if(!st||!st.to.bins)return;const k=keyOf(st);const ci=curIdx();const wasCur=keyOf(T[ci])===k;const nk=wasCur?nextKeyOf(ci):null;
   await Promise.all(liveBins(st.to).map(x=>markBin(x.nr,'entfernt',true)));if(wasCur&&nk){S.curKey=nk;save()}refreshTour();toast(st.to.street+' ist aus der Tour raus. Zurückholen geht in der Übersicht.')})}
-async function delRepNow(id){try{await col.remove(id)}catch(e){}await cloudDelete(id);const ci=curIdx();if(keyOf(T[ci])==='R'+id){const nk=nextKeyOf(ci);if(nk){S.curKey=nk;save()}}reports=reports.filter(r=>r.id!==id);if(dyn)dyn=dyn.filter(x=>keyOf(x)!=='R'+id);refreshTour();toast('Meldung gelöscht')}
+const gone=new Set();
+function delRepNow(id){gone.add(id);const ci=curIdx();if(keyOf(T[ci])==='R'+id){const nk=nextKeyOf(ci);if(nk){S.curKey=nk;save()}}reports=reports.filter(r=>r.id!==id);if(dyn)dyn=dyn.filter(x=>keyOf(x)!=='R'+id);refreshTour();toast('Meldung gelöscht');col.remove(id).catch(()=>{});cloudDelete(id)}
 function setTab(t){tab=t;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));if(t==='add'&&!draft)draft={kind:'muell',state:'ok'}}
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{setTab(b.dataset.t);render(b.dataset.t==='tour');if(b.dataset.t==='add'&&!draft.lat)getPos(true);});
 function advance(k,nk,msg){clearTimeout(autoT);autoT=null;if(!S.done.includes(k))S.done.push(k);
@@ -626,21 +629,27 @@ async function bestFromHere(silent){
 async function markBin(nr,kind,silent){const it=N.items.find(i=>i.nr===nr);if(!it)return;await unmarkBin(nr,true);
  const rec=await col.add({kind,state:'ok',lat:+it.lat.toFixed(6),lon:+it.lon.toFixed(6),street:it.street||'',ortsteil:it.ortsteil||'',note:'bin:'+nr,photo:''});rec.local=true;marks.push(rec);
  cloudUpload(rec);if(silent)return;refreshTour();toast(kind==='entfernt'?'Als „gibt es nicht“ markiert, Mülleimer '+nr+' ist aus der Tour raus':'Mülleimer '+nr+' bestätigt ✓')}
-async function unmarkBin(nr,quiet){if(!quiet&&autoT){clearTimeout(autoT);autoT=null}for(const m of marks.filter(m=>m.data.note==='bin:'+nr)){try{await col.remove(m.id)}catch(e){}await cloudDelete(m.id)}marks=marks.filter(m=>m.data.note!=='bin:'+nr);if(!quiet){refreshTour();toast('Rückgängig gemacht')}}
+async function unmarkBin(nr,quiet){if(!quiet&&autoT){clearTimeout(autoT);autoT=null}const ms=marks.filter(m=>m.data.note==='bin:'+nr&&m.data.kind!=='stadtplan');marks=marks.filter(m=>!ms.includes(m));ms.forEach(m=>{gone.add(m.id);col.remove(m.id).catch(()=>{});cloudDelete(m.id)});if(!quiet){refreshTour();toast('Rückgängig gemacht')}}
 async function uploadPlan(file){toast('Stadtplan wird hochgeladen …');try{const photo=await shrink(file,2400,.82);
  const rec=await col.add({kind:'stadtplan',state:'ok',lat:N.start.lat,lon:N.start.lon,street:'Stadtplan',ortsteil:'',note:'',photo});rec.local=true;marks.push(rec);
  const ok=await cloudUpload(rec);render(false);toast(ok?'Stadtplan hochgeladen ✓':'Gespeichert, wird hochgeladen sobald Netz da ist')}catch(e){toast('Foto konnte nicht gelesen werden')}}
 window.markBin=markBin;window.unmarkBin=unmarkBin;
 function refreshTour(){if(dyn)dyn=dyn.filter(x=>x.kind!=='leg'||x.to.end||liveBins(x.to).length);T=dyn||tourStops();drawReports();render(false);needRoute()}
 let reRoute=false;function needRoute(){if(!dyn)return;const have=new Set(dyn.map(keyOf));if(!reports.some(r=>r.data.kind!=='container'&&r.data.state!=='fehlt'&&!have.has('R'+r.id)&&!S.done.includes('R'+r.id)))return;if(busy){reRoute=true;return}if(me)setTimeout(()=>bestFromHere(true),0);else{dyn=null;T=tourStops();render(false)}}
-async function loadReports(){
+const sig=()=>reports.concat(marks).map(r=>r.id+(r.data.kind||'')).sort().join();
+function applyRecs(a,force){const before=sig();splitRecs(a.filter(r=>!gone.has(r.id)));if(!force&&sig()===before)return;
+ if(tab==='add'){T=dyn||tourStops();drawReports();return}
+ if(document.querySelector('.sw.open'))return;refreshTour()}
+let syncing=false;
+async function loadReports(force){if(syncing)return;syncing=true;try{
  let local=[];try{local=(await col.page()).records||[]}catch(e){}
- local.forEach(r=>r.local=true);splitRecs(local);refreshTour();
+ local.forEach(r=>r.local=true);if(force)applyRecs(local,true);
  const remote=await cloudFetch();
  if(remote){const ids=new Set(local.map(r=>r.id));const rids=new Set(remote.map(r=>r.id));
-  // local synced records deleted elsewhere disappear; unsynced stay
-  splitRecs(local.filter(r=>!r.synced||rids.has(r.id)).concat(remote.filter(r=>!ids.has(r.id))));refreshTour()}
- cloudSyncPending()}
+  applyRecs(local.filter(r=>!r.synced||rids.has(r.id)).concat(remote.filter(r=>!ids.has(r.id))))}
+ cloudSyncPending()}finally{syncing=false}}
+setInterval(()=>{if(!document.hidden&&navigator.onLine)loadReports()},20000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadReports()});
 document.getElementById('mapbig').onclick=()=>{const a=document.getElementById('app');const on=!a.classList.contains('mapfull');a.classList.toggle('mapfull',on);document.getElementById('mapbig').textContent=on?'⤡':'⤢';setTimeout(()=>{map.invalidateSize();drawMap(true)},80)};
-render(true);loadReports();setTimeout(()=>startWatch(),800);
+render(true);loadReports(true);setTimeout(()=>startWatch(),800);
 </script></body></html>
