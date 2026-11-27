@@ -179,6 +179,7 @@ html,body{margin:0;height:100%;font:15px/1.4 -apple-system,BlinkMacSystemFont,"S
 .cbs{display:flex;align-items:center;justify-content:space-between;margin-top:8px;font-weight:750;color:var(--brand2);font-size:15.5px}.cb.gone .cbs{color:#b4470a}
 .cbs button{font:inherit;font-size:14px;font-weight:650;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 14px;color:var(--mut);cursor:pointer}
 .wk{color:#b4470a;font-weight:650}
+.rph{display:block;width:100%;height:150px;object-fit:cover;border-radius:12px;margin-top:10px}
 details.way{border-top:1px solid var(--line);margin-top:4px}
 details.way summary{list-style:none;cursor:pointer;padding:14px 18px;font-weight:700;font-size:14.5px;display:flex;justify-content:space-between;align-items:center}
 details.way summary::-webkit-details-marker{display:none}details.way summary span{color:var(--mut);font-weight:500;font-size:13px}
@@ -320,10 +321,11 @@ function tourView(){
  const ci=curIdx(),s=T[ci],t=s.to;const nHalts=T.filter(x=>!(x.kind==='leg'&&x.to.end)).length;
  const pos=T.slice(0,ci+1).filter(x=>!(x.kind==='leg'&&x.to.end)).length;
  if(s.kind==='rep'){const d=s.r.data;
-  return `<div class="stop"><div class="eyebrow">HALT ${pos} VON ${nHalts} · NEU GEMELDET</div><div class="street">${esc(t.street)}</div><div class="ort">${esc(t.ortsteil)}</div><div class="gps" id="gps"></div>
-  <div class="pills"><span class="pill new">${esc(KIND[d.kind]||'Mülleimer')}</span>${d.state&&d.state!=='ok'?`<span class="pill warn">${esc(STATE[d.state])}</span>`:''}</div></div>
-  <div class="next"><div class="arrow" style="background:var(--new)">${svg('cam')}</div><div><b>${s.l&&s.l.steps[1]?esc(s.l.steps[1].t):'Diesen Punkt hat jemand nachgetragen'}</b><span>${s.l?'nach '+fm(s.l.steps[0].d)+' · nachgetragener Mülleimer':'Für den Weg dahin Google Maps nutzen'}</span></div></div>
-  ${d.photo?`<div style="padding:12px 18px"><img src="${d.photo}" style="width:100%;border-radius:12px" alt=""></div>`:''}${d.note?`<div class="sec">NOTIZ</div><div style="padding:0 18px 14px">${esc(d.note)}</div>`:''}<div style="padding:6px 18px 18px" class="hint">Gemeldet von ${esc(s.r.author&&s.r.author.name||'Gast')} am ${new Date(s.r.createdAt).toLocaleDateString('de-DE')}${canEdit(s.r)?` · <a href="#" onclick="delRep('${s.r.id}');return false" style="color:#d9480f">Meldung löschen</a>`:''}</div>`}
+  return `<div class="next"><div class="arrow" style="background:var(--new)">${svg('cam')}</div><div style="min-width:0"><b>${s.l&&s.l.steps[1]?esc(s.l.steps[1].t):'Nachgetragener Mülleimer'}</b><span>${s.l?'nach '+fm(s.l.steps[0].d):'Für den Weg dahin Google Maps nutzen'}</span></div></div>
+  <div class="stop"><div class="eyebrow">HALT ${pos} VON ${nHalts} · NEU GEMELDET</div><div class="street">${esc(t.street)}</div><div class="gps"><span id="gps">${esc(t.ortsteil)}</span></div></div>
+  <div class="chk"><div class="cb"><div class="cbt"><span class="n" style="background:var(--new)">+</span><span class="cbl">${esc(KIND[d.kind]||'Mülleimer')}${d.state&&d.state!=='ok'?`<small>${esc(STATE[d.state])}</small>`:''}${d.note?`<small style="color:var(--mut)">${esc(d.note)}</small>`:''}</span></div>
+  ${d.photo?`<a href="${d.photo}" target="_blank" rel="noopener"><img src="${d.photo}" class="rph" alt="Foto der Meldung"></a>`:''}</div></div>
+  <div style="padding:0 16px 16px" class="hint">Gemeldet am ${new Date(s.r.createdAt).toLocaleDateString('de-DE')}${canEdit(s.r)?` · <a href="#" onclick="delRep('${s.r.id}');return false" style="color:#d9480f">Meldung löschen</a>`:''}</div>`}
  const l=s.l;syncSi();const nxt=l.steps[si+1]||l.steps[l.steps.length-1];
  const live=t.end?[]:liveBins(t),un=live.filter(b=>!markOf(b.nr));
  let h='';
@@ -352,7 +354,7 @@ function addView(){
  return `<div class="form">
  <div><label>1. Foto</label><div class="shot" id="shot">${d.photo?`<img src="${d.photo}" alt="">`:`<div>${'<svg viewBox="0 0 24 24">'+I.cam+'</svg>'}<div style="margin-top:6px;font-weight:650;color:var(--new)">Foto aufnehmen</div><div class="hint">Tippen öffnet die Kamera</div></div>`}</div>
   <input type="file" id="file" accept="image/*" capture="environment" style="display:none"></div>
- <div><label>2. Standort</label><div class="posbox ${d.lat?'ok':''}" id="posbox"><span class="dot"></span><span style="flex:1">${d.lat?`${esc(d.street||'Position gesetzt')}<br><small class="hint">${d.lat.toFixed(5)}, ${d.lon.toFixed(5)}${d.acc?' · ±'+Math.round(d.acc)+' m':''}</small>`:'Noch keine Position'}</span></div>
+ <div><label>2. Standort</label><div class="posbox ${d.lat?'ok':''}" id="posbox">${posHtml(d)}</div>
   <div style="display:flex;gap:8px;margin-top:8px"><button class="btn" id="useGps" style="flex:1">◎ Mein Standort</button><button class="btn" id="onMap" style="flex:1">Auf Karte setzen</button></div></div>
  <div><label>3. Was steht da?</label><div class="seg" id="kind">${Object.entries(KIND).map(([k,v])=>`<button data-v="${k}" class="${d.kind===k?'on':''}">${v}</button>`).join('')}</div></div>
  <div><label>Zustand</label><div class="seg" id="state">${Object.entries(STATE).map(([k,v])=>`<button data-v="${k}" class="${d.state===k?'on':''}">${v}</button>`).join('')}</div></div>
@@ -434,9 +436,11 @@ window.tapBin=async(nr,kind)=>{
 document.getElementById('back').onclick=()=>{const ci=curIdx();if(ci>0){S.curKey=keyOf(T[ci-1]);save();render(true)}};
 
 /* ---------- location ---------- */
-let me=null,meAcc=null,meM=null,follow=false,watch=null;
+let me=null,meAcc=null,meM=null,meC=null,follow=false,watch=null;
 function startWatch(cb){if(!navigator.geolocation){toast('Standort wird von diesem Browser nicht unterstützt');return}
  if(watch===null)watch=navigator.geolocation.watchPosition(p=>{me=[p.coords.latitude,p.coords.longitude];meAcc=p.coords.accuracy;
+  if(draft&&draft.src==='gps'&&tab==='add'&&meAcc&&(!draft.acc||meAcc<draft.acc||dist(me[0],me[1],draft.lat,draft.lon)>Math.max(meAcc,8)))setDraftPos(me[0],me[1],meAcc,'gps',true);
+  if(!meC)meC=L.circle(me,{radius:meAcc||0,color:'#1a73e8',weight:1,fillOpacity:.08,interactive:false}).addTo(map);else{meC.setLatLng(me);meC.setRadius(meAcc||0)}
   if(!meM)meM=L.marker(me,{icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[18,18],iconAnchor:[9,9]}),zIndexOffset:2000}).addTo(map);else meM.setLatLng(me);
   if(follow)map.setView(me,Math.max(map.getZoom(),17));upd();if(cb){const c=cb;cb=null;c()}},
   e=>{if(e.code!==1&&me)return;if(e.code!==1&&!window._gpsWarned){window._gpsWarned=1;return}toast(e.code===1?'Standort ist blockiert. Bitte in den Einstellungen des Handys erlauben.':'Kein GPS Empfang. Alternativ „Auf Karte setzen“ nutzen.');follow=false;document.getElementById('loc').classList.remove('on');watch=null},{enableHighAccuracy:true,maximumAge:3000,timeout:20000});
@@ -465,12 +469,15 @@ map.on('dragstart',()=>{if(follow){follow=false;document.getElementById('loc').c
 /* ---------- melden ---------- */
 function nearestStreet(lat,lon){let best=null,bd=1e9;legs.forEach(l=>l.steps.forEach(s=>{const nm=(s.t.match(/(?:in|auf) (.+)$/)||[])[1];if(!nm)return;const d=dist(lat,lon,s.loc[0],s.loc[1]);if(d<bd){bd=d;best=nm}}));N.items.forEach(i=>{const d=dist(lat,lon,i.lat,i.lon);if(d<bd&&i.street){bd=d;best=i.street.replace(/^Bad Köstritz, /,'')}});return bd<400?best:''}
 function nearestOrt(lat,lon){let best='Bad Köstritz',bd=1e9;N.items.forEach(i=>{const d=dist(lat,lon,i.lat,i.lon);if(d<bd){bd=d;best=i.ortsteil}});return best}
-function setDraftPos(lat,lon,acc){draft.lat=lat;draft.lon=lon;draft.acc=acc||null;draft.street=nearestStreet(lat,lon);draft.ortsteil=nearestOrt(lat,lon);
- if(tab==='add')render(false);if(window._dm)map.removeLayer(window._dm);window._dm=L.marker([lat,lon],{icon:L.divIcon({className:'',html:'<div class="mp new">+</div>',iconSize:[30,30],iconAnchor:[15,15]})}).addTo(map);map.setView([lat,lon],18)}
-function getPos(quiet){startWatch(()=>{if(draft&&me&&(!draft.lat||!quiet))setDraftPos(me[0],me[1],meAcc)});if(me&&draft&&!quiet)setDraftPos(me[0],me[1],meAcc)}
+function posHtml(d){return `<span class="dot"></span><span style="flex:1">${d.lat?`${esc(d.street||'Position gesetzt')}<br><small class="hint">${d.src==='gps'?(d.acc?'GPS, genau auf ±'+Math.round(d.acc)+' m'+(d.acc>20?' · wird noch genauer …':' ✓'):'GPS'):d.src==='exif'?'aus dem Foto':'von Hand gesetzt ✓'} · Pin auf der Karte verschiebbar</small>`:'Suche Standort …'}</span>`}
+function setDraftPos(lat,lon,acc,src,soft){draft.lat=lat;draft.lon=lon;draft.acc=acc||null;draft.src=src||'map';draft.street=nearestStreet(lat,lon);draft.ortsteil=nearestOrt(lat,lon);
+ const pb=document.getElementById('posbox');if(tab==='add'&&pb){pb.className='posbox ok';pb.innerHTML=posHtml(draft)}else if(tab==='add')render(false);
+ if(window._dm){window._dm.setLatLng([lat,lon])}else{window._dm=L.marker([lat,lon],{draggable:true,autoPan:true,icon:L.divIcon({className:'',html:'<div class="mp new">+</div>',iconSize:[30,30],iconAnchor:[15,15]}),zIndexOffset:2500}).addTo(map);window._dm.on('dragend',e=>{const c=e.target.getLatLng();setDraftPos(c.lat,c.lng,null,'drag',true);toast('Position übernommen ✓')})}
+ if(!soft)map.setView([lat,lon],18)}
+function getPos(quiet){startWatch(()=>{if(draft&&me&&(!draft.lat||!quiet))setDraftPos(me[0],me[1],meAcc,'gps')});if(me&&draft&&(!quiet||!draft.lat))setDraftPos(me[0],me[1],meAcc,'gps')}
 function wireAdd(){
  const f=document.getElementById('file');document.getElementById('shot').onclick=()=>f.click();
- f.onchange=async()=>{const file=f.files[0];if(!file)return;toast('Foto wird verkleinert …');try{const g=exifGps(await file.slice(0,262144).arrayBuffer());draft.photo=await shrink(file,900,.62);if(g&&!draft.lat){setDraftPos(g[0],g[1],null);toast('Standort aus dem Foto übernommen ✓')}else render(false)}catch(e){toast('Foto konnte nicht gelesen werden')}};
+ f.onchange=async()=>{const file=f.files[0];if(!file)return;toast('Foto wird verkleinert …');try{const g=exifGps(await file.slice(0,262144).arrayBuffer());draft.photo=await shrink(file,900,.62);if(g&&(!draft.lat||(draft.src==='gps'&&(draft.acc||99)>30))){setDraftPos(g[0],g[1],null,'exif');toast('Standort aus dem Foto übernommen ✓')}else render(false)}catch(e){toast('Foto konnte nicht gelesen werden')}};
  document.getElementById('useGps').onclick=()=>getPos(false);
  document.getElementById('onMap').onclick=startPick;
  document.querySelectorAll('#kind button').forEach(b=>b.onclick=()=>{draft.kind=b.dataset.v;render(false)});
@@ -492,7 +499,7 @@ function startPick(){document.getElementById('app').classList.add('mapfull');doc
  setTimeout(()=>{map.invalidateSize();if(draft.lat)map.setView([draft.lat,draft.lon],18);else if(me)map.setView(me,18)},50);toast('Karte verschieben, bis die Nadel auf dem Mülleimer steht')}
 function endPick(){document.getElementById('app').classList.remove('mapfull');document.getElementById('pick').style.display='none';document.getElementById('pickbar').style.display='none';document.getElementById('loc').style.display='';setTimeout(()=>map.invalidateSize(),50)}
 document.getElementById('pickCancel').onclick=endPick;
-document.getElementById('pickOk').onclick=()=>{const c=map.getCenter();endPick();setDraftPos(c.lat,c.lng,null)};
+document.getElementById('pickOk').onclick=()=>{const c=map.getCenter();endPick();setDraftPos(c.lat,c.lng,null,'map')};
 async function saveRep(){
  const ne=document.getElementById('note');if(ne)draft.note=ne.value;
  if(!draft.lat){toast('Bitte zuerst den Standort setzen');return}
@@ -595,7 +602,7 @@ async function bestFromHere(silent){
   T=dyn;S.curKey=keyOf(out[0]);save();setTab('tour');render(true);
   toast(`Beste Route ab hier: ${out.length-1} Halte, ${(dynKm/1000).toFixed(1).replace('.',',')} km`)
  }catch(e){if(!silent)toast('Route konnte nicht berechnet werden, kein Netz?')}
- busy=false}
+ busy=false;if(reRoute){reRoute=false;needRoute()}}
 async function markBin(nr,kind,silent){const it=N.items.find(i=>i.nr===nr);if(!it)return;await unmarkBin(nr,true);
  const rec=await col.add({kind,state:'ok',lat:+it.lat.toFixed(6),lon:+it.lon.toFixed(6),street:it.street||'',ortsteil:it.ortsteil||'',note:'bin:'+nr,photo:''});rec.local=true;marks.push(rec);
  cloudUpload(rec);if(silent)return;refreshTour();toast(kind==='entfernt'?'Als „gibt es nicht“ markiert, Mülleimer '+nr+' ist aus der Tour raus':'Mülleimer '+nr+' bestätigt ✓')}
@@ -604,7 +611,8 @@ async function uploadPlan(file){toast('Stadtplan wird hochgeladen …');try{cons
  const rec=await col.add({kind:'stadtplan',state:'ok',lat:N.start.lat,lon:N.start.lon,street:'Stadtplan',ortsteil:'',note:'',photo});rec.local=true;marks.push(rec);
  const ok=await cloudUpload(rec);render(false);toast(ok?'Stadtplan hochgeladen ✓':'Gespeichert, wird hochgeladen sobald Netz da ist')}catch(e){toast('Foto konnte nicht gelesen werden')}}
 window.markBin=markBin;window.unmarkBin=unmarkBin;
-function refreshTour(){if(dyn)dyn=dyn.filter(x=>x.kind!=='leg'||x.to.end||liveBins(x.to).length);T=dyn||tourStops();drawReports();render(false)}
+function refreshTour(){if(dyn)dyn=dyn.filter(x=>x.kind!=='leg'||x.to.end||liveBins(x.to).length);T=dyn||tourStops();drawReports();render(false);needRoute()}
+let reRoute=false;function needRoute(){if(!dyn)return;const have=new Set(dyn.map(keyOf));if(!reports.some(r=>r.data.kind!=='container'&&r.data.state!=='fehlt'&&!have.has('R'+r.id)&&!S.done.includes('R'+r.id)))return;if(busy){reRoute=true;return}if(me)setTimeout(()=>bestFromHere(true),0);else{dyn=null;T=tourStops();render(false)}}
 async function loadReports(){
  let local=[];try{local=(await col.page()).records||[]}catch(e){}
  local.forEach(r=>r.local=true);splitRecs(local);refreshTour();
