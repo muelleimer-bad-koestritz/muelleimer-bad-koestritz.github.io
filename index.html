@@ -260,8 +260,8 @@ function infoView(){
  <div class="sec">MÜLLEIMER JE ORTSTEIL</div><div class="bins">${Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="bin"><div style="flex:1">${esc(k)}</div><b>${v}</b></div>`).join('')}</div>
  ${Object.keys(st).length?`<div class="sec">GEMELDETE PROBLEME</div><div class="bins">${Object.entries(st).map(([k,v])=>`<div class="bin"><div style="flex:1">${esc(STATE[k])}</div><b>${v}</b></div>`).join('')}</div>`:''}
  <div class="sec">NEUE MELDUNGEN</div><div class="bins">${reports.length?reports.slice().sort((a,b)=>b.createdAt>a.createdAt?1:-1).map(r=>`<div class="bin" data-r="${r.id}" style="cursor:pointer">${r.data.photo?`<img src="${r.data.photo}" alt="">`:'<div class="n new">+</div>'}<div><b>${esc(KIND[r.data.kind]||'Mülleimer')}</b><br><span class="hint">${esc(r.data.street||'')} · ${new Date(r.createdAt).toLocaleDateString('de-DE')}</span>${r.data.state&&r.data.state!=='ok'?`<br><small>${esc(STATE[r.data.state])}</small>`:''}</div></div>`).join(''):'<div class="hint">Noch keine. Über „Melden“ fehlende Mülleimer mit Foto eintragen.</div>'}</div>
- <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:6px 18px 18px"><button class="btn pri" id="share" style="grid-column:1/-1">Meldungen teilen (WhatsApp, E-Mail …)</button><button class="btn" id="report">Bericht drucken / PDF</button><button class="btn" id="csv">Liste als Excel</button><button class="btn" id="reset" style="grid-column:1/-1">Tour zurücksetzen</button></div>
- <div class="hint" style="padding:0 18px 20px">Datenstand ${esc(N.stand)}. Grundlage: OpenStreetMap und Straßenfotos (Mapillary), private Tonnen aussortiert. Eigene Meldungen sind nur auf diesem Gerät gespeichert, bis du sie teilst.</div>`;
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:6px 18px 18px"><button class="btn pri" id="share" style="grid-column:1/-1">Meldungen teilen (WhatsApp, E-Mail …)</button><button class="btn" id="report">Bericht drucken / PDF</button><button class="btn" id="csv">Liste als Excel</button><button class="btn" id="bak" style="grid-column:1/-1">Datei fürs Verzeichnis sichern (mit Fotos)</button><button class="btn" id="reset" style="grid-column:1/-1">Tour zurücksetzen</button></div>
+ <div class="hint" style="padding:0 18px 20px">Datenstand ${esc(N.stand)}. Grundlage: OpenStreetMap und Straßenfotos (Mapillary), private Tonnen aussortiert. Eigene Meldungen sind nur auf diesem Gerät gespeichert, bis du sie teilst. Wichtig: Browserdaten nicht löschen und Meldungen regelmäßig teilen.</div>`;
 }
 
 /* ---------- render ---------- */
@@ -287,7 +287,7 @@ function wire(){
  v.querySelectorAll('.steps li[data-k]').forEach(li=>li.onclick=()=>{const s=T[curIdx()].l.steps[+li.dataset.k];map.setView(s.loc,18)});
  v.querySelectorAll('.row').forEach(r=>r.onclick=()=>{S.curKey=keyOf(T[+r.dataset.k]);save();setTab('tour');render(true)});
  v.querySelectorAll('[data-r]').forEach(r=>r.onclick=()=>{const x=reports.find(y=>y.id===r.dataset.r);if(x)map.setView([x.data.lat,x.data.lon],18)});
- const csv=document.getElementById('csv');if(csv)csv.onclick=exportCsv;const sh=document.getElementById('share');if(sh)sh.onclick=shareReports;const rp=document.getElementById('report');if(rp)rp.onclick=printReport;
+ const csv=document.getElementById('csv');if(csv)csv.onclick=exportCsv;const sh=document.getElementById('share');if(sh)sh.onclick=shareReports;const rp=document.getElementById('report');if(rp)rp.onclick=printReport;const bk=document.getElementById('bak');if(bk)bk.onclick=exportJson;
  const rs=document.getElementById('reset');if(rs)rs.onclick=()=>{if(rs.dataset.arm){S={cur:0,done:[]};save();setTab('tour');render(true)}else{rs.dataset.arm=1;rs.textContent='Wirklich zurücksetzen?';setTimeout(()=>{rs.dataset.arm='';rs.textContent='Tour zurücksetzen'},4000)}};
  if(tab==='add')wireAdd();
 }
@@ -369,11 +369,13 @@ function csvText(){const rows=[['Nr','Art','Straße','Ortsteil','Breite','Länge
  N.items.forEach(i=>rows.push([i.nr,TL[i.type]||i.label,i.street,i.ortsteil,i.lat,i.lon,'',i.note||'','Karte']));
  reports.forEach((r,k)=>rows.push(['N'+(k+1),KIND[r.data.kind],r.data.street,r.data.ortsteil,r.data.lat,r.data.lon,STATE[r.data.state]||'',r.data.note||'','Meldung '+new Date(r.createdAt).toLocaleDateString('de-DE')]));
  return '\ufeff'+rows.map(r=>r.map(c=>'"'+String(c??'').replace(/"/g,'""')+'"').join(';')).join('\n')}
+function jsonText(){return JSON.stringify({app:'muelleimer-bad-koestritz',exportiert:new Date().toISOString(),reports:reports.map(r=>({createdAt:r.createdAt,data:r.data}))})}
+function exportJson(){if(!reports.length){toast('Noch keine Meldungen');return}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([jsonText()],{type:'application/json'}));a.download='meldungen-bad-koestritz-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();toast('Datei gespeichert ✓')}
 function dataUrlToFile(u,name){const [h,b]=u.split(',');const bin=atob(b);const a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new File([a],name,{type:'image/jpeg'})}
 async function shareReports(){
  if(!reports.length){toast('Noch keine Meldungen');return}
  const text='Mülleimer-Meldungen Bad Köstritz\n\n'+reports.map((r,k)=>`N${k+1}: ${KIND[r.data.kind]}${r.data.state&&r.data.state!=='ok'?' ('+STATE[r.data.state]+')':''}, ${r.data.street||''} ${r.data.ortsteil||''}\nhttps://maps.google.com/?q=${r.data.lat},${r.data.lon}${r.data.note?'\n'+r.data.note:''}`).join('\n\n');
- const files=[new File([csvText()],'muelleimer-bad-koestritz.csv',{type:'text/csv'})].concat(reports.filter(r=>r.data.photo).map((r,k)=>dataUrlToFile(r.data.photo,'meldung-'+(reports.indexOf(r)+1)+'.jpg')));
+ const files=[new File([csvText()],'muelleimer-bad-koestritz.csv',{type:'text/csv'}),new File([jsonText()],'meldungen-bad-koestritz.json',{type:'application/json'})].concat(reports.filter(r=>r.data.photo).map((r,k)=>dataUrlToFile(r.data.photo,'meldung-'+(reports.indexOf(r)+1)+'.jpg')));
  try{if(navigator.canShare&&navigator.canShare({files})){await navigator.share({title:'Mülleimer-Meldungen',text,files});return}if(navigator.share){await navigator.share({title:'Mülleimer-Meldungen',text});return}}catch(e){if(e.name==='AbortError')return}
  try{await navigator.clipboard.writeText(text);toast('Text kopiert. Excel wird geladen.')}catch(e){}exportCsv()}
 function printReport(){
