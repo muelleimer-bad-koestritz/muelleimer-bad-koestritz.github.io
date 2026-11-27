@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de"><head><meta charset="utf-8">
+<html lang="de"><head><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16794a"><meta name="description" content="Alle öffentlichen Mülleimer in Bad Köstritz, Reichardtsdorf, Gleina und Hartmannsdorf auf einer Karte. Mit Navi für die Leerungstour ab deinem Standort und Meldung fehlender oder voller Mülleimer per Foto.">
 <link rel="canonical" href="https://muelleimer-bad-koestritz.github.io/">
@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="Mülleimer"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>Mülleimertour Bad Köstritz: Karte, Navi und Meldungen</title>
 <link rel="stylesheet" href="vendor/leaflet.css"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
-<script src="vendor/leaflet.js"></script><script src="data.js"></script>
+<script src="vendor/leaflet.js"></script><script src="data.js?v=2711"></script>
 <style>
 :root{--ink:#14201b;--mut:#66756d;--line:#e4e9e6;--bg:#f4f6f5;--brand:#16794a;--brand2:#0f5c37;--acc:#e8590c;--done:#9aa7a0;--new:#d9480f;--blue:#1a73e8}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -267,14 +267,21 @@ details.way summary span{margin-left:auto}
  </div>
 </div>
 <div class="toast" id="toast"></div>
-<div class="sheet" id="sheet"><div class="shin"><b>Tour neu starten</b>
+<div class="sheet" id="sheet"><div class="shin"><b>Tour und App</b>
 <button class="btn pri" id="rs1">↻ Route ab hier neu berechnen<small>Erledigte Halte bleiben erledigt</small></button>
 <button class="btn go" id="rs2">Ganz neue Tour ab hier<small>Alle Halte wieder offen, gemeldete Mülleimer bleiben</small></button>
+<button class="btn" id="rs3" style="color:#b4470a;border-color:#f3c9b5">Tour komplett zurücksetzen<small>Alles wieder offen und alle Häkchen „ist da“ und „gibt es nicht“ gelöscht. Meldungen bleiben.</small></button>
+<button class="btn" id="rs4">↻ App aktualisieren<small id="appv"></small></button>
 <button class="btn" id="rs0">Abbrechen</button></div></div>
 <script>
 const N=window.APPDATA;const legs=N.legs;const nBase=legs.length-1;
 const KEY='bk-tour-v3';
 const ST={get(){try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}},set(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}}};
+const APPV='27.11. 21:45';
+function hardReload(){location.replace(location.pathname+'?v='+Date.now())}
+async function checkUpdate(){try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);
+ if(m&&m[1]!==APPV){const n=+(sessionStorage.getItem('bkup')||0);if(n<2){sessionStorage.setItem('bkup',n+1);toast('Neue Version wird geladen …');setTimeout(hardReload,700)}}else sessionStorage.removeItem('bkup')}catch(e){}}
+setTimeout(checkUpdate,1200);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 let S=ST.get()||{cur:0,done:[]};let tab='tour';
 const NEWTOUR=S.last&&Date.now()-S.last>8*3600e3&&S.done&&S.done.length;if(NEWTOUR){S.done=[];S.curKey=null;S.cur=0}
 const col=(()=>{let dbp=null;const db=()=>dbp||(dbp=new Promise((res,rej)=>{const r=indexedDB.open('bk-muell',1);r.onupgradeneeded=()=>r.result.createObjectStore('meldungen',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
@@ -601,7 +608,7 @@ async function shareReports(){
 function printReport(){
  const w=window.open('','_blank');if(!w){toast('Bitte Pop-ups erlauben');return}
  const rows=reports.map((r,k)=>`<div class="c">${r.data.photo?`<img src="${r.data.photo}">`:'<div class="np">kein Foto</div>'}<div><b>N${k+1} · ${esc(KIND[r.data.kind])}</b>${r.data.state&&r.data.state!=='ok'?` · <span style="color:#d9480f">${esc(STATE[r.data.state])}</span>`:''}<br>${esc(r.data.street||'')} · ${esc(r.data.ortsteil||'')}<br><small>${r.data.lat.toFixed(5)}, ${r.data.lon.toFixed(5)} · ${new Date(r.createdAt).toLocaleDateString('de-DE')}</small>${r.data.note?'<br>'+esc(r.data.note):''}</div></div>`).join('');
- w.document.write(`<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Meldungen Mülleimer Bad Köstritz</title><style>body{font:11pt -apple-system,Helvetica,Arial,sans-serif;margin:16mm;color:#14201b}h1{font-size:18pt;margin:0}.s{color:#66756d;margin-bottom:12px}.c{display:flex;gap:12px;border-bottom:1px solid #e4e9e6;padding:10px 0;page-break-inside:avoid}.c img{width:45mm;height:34mm;object-fit:cover;border-radius:4px}.np{width:45mm;height:34mm;background:#f4f6f5;display:grid;place-items:center;color:#999;font-size:9pt}small{color:#66756d}</style></head><body><h1>Neu gemeldete Mülleimer · Bad Köstritz</h1><div class="s">${reports.length} Meldungen · Stand ${new Date().toLocaleDateString('de-DE')}</div>${rows||'<p>Keine Meldungen.</p>'}<script>setTimeout(()=>print(),600)<\/script></body></html>`);w.document.close()}
+ w.document.write(`<!doctype html><html lang="de"><head><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache"><title>Meldungen Mülleimer Bad Köstritz</title><style>body{font:11pt -apple-system,Helvetica,Arial,sans-serif;margin:16mm;color:#14201b}h1{font-size:18pt;margin:0}.s{color:#66756d;margin-bottom:12px}.c{display:flex;gap:12px;border-bottom:1px solid #e4e9e6;padding:10px 0;page-break-inside:avoid}.c img{width:45mm;height:34mm;object-fit:cover;border-radius:4px}.np{width:45mm;height:34mm;background:#f4f6f5;display:grid;place-items:center;color:#999;font-size:9pt}small{color:#66756d}</style></head><body><h1>Neu gemeldete Mülleimer · Bad Köstritz</h1><div class="s">${reports.length} Meldungen · Stand ${new Date().toLocaleDateString('de-DE')}</div>${rows||'<p>Keine Meldungen.</p>'}<script>setTimeout(()=>print(),600)<\/script></body></html>`);w.document.close()}
 
 /* ---------- cloud (Supabase) ---------- */
 const SUPA_URL='https://mbvlylumycnyhzeyzlyo.supabase.co',SUPA_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1idmx5bHVteWNueWh6ZXl6bHlvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4MDE2MjQsImV4cCI6MjExMTM3NzYyNH0.NuOHYFdyMt8MzGw8P5TIo6l4ihp6Sy8sUD_RaOQqQJ4';
@@ -697,6 +704,10 @@ function restartTour(full){document.getElementById('sheet').classList.remove('on
 document.getElementById('rst').onclick=()=>document.getElementById('sheet').classList.add('on');
 document.getElementById('rs0').onclick=()=>document.getElementById('sheet').classList.remove('on');
 document.getElementById('sheet').onclick=e=>{if(e.target.id==='sheet')e.target.classList.remove('on')};
+document.getElementById('rs3').onclick=e=>{const b=e.currentTarget;if(!b.dataset.arm){b.dataset.arm=1;b.firstChild.textContent='Wirklich alles zurücksetzen? Nochmal tippen';setTimeout(()=>{b.dataset.arm='';b.firstChild.textContent='Tour komplett zurücksetzen'},4000);return}
+ b.dataset.arm='';b.firstChild.textContent='Tour komplett zurücksetzen';const ms=marks.filter(m=>m.data.kind==='bestaetigt'||m.data.kind==='entfernt');marks=marks.filter(m=>!ms.includes(m));ms.forEach(m=>{gone.add(m.id);col.remove(m.id).catch(()=>{});cloudDelete(m.id)});restartTour(true);toast('Alles zurückgesetzt ✓ '+binsTotal()+' Mülleimer offen');mascot('party')};
+document.getElementById('rs4').onclick=()=>hardReload();
+document.getElementById('appv').textContent='Version '+APPV;
 document.getElementById('rs1').onclick=()=>restartTour(false);document.getElementById('rs2').onclick=()=>restartTour(true);
 if(NEWTOUR)setTimeout(()=>toast('Neue Tour gestartet ✓ Route ab deinem Standort'),1800);
 document.getElementById('masc').onclick=()=>mascot(['eat','no','party'][Math.floor(Math.random()*3)]);
