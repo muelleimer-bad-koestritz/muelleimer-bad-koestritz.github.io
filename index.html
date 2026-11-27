@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#16794a"><meta name="robots" content="noindex"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>Mülleimer Bad Köstritz</title>
+<link rel="stylesheet" href="vendor/leaflet.css"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
+<script src="vendor/leaflet.js"></script><script src="data.js"></script>
+<style>
+:root{--ink:#14201b;--mut:#66756d;--line:#e4e9e6;--bg:#f4f6f5;--brand:#16794a;--brand2:#0f5c37;--acc:#e8590c;--done:#9aa7a0;--new:#d9480f;--blue:#1a73e8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);overscroll-behavior:none}
+.app{display:grid;grid-template-columns:410px 1fr;height:100vh;height:100dvh}
+.panel{background:#fff;display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line);z-index:2}
+.top{padding:14px 18px 12px;background:var(--brand);color:#fff}
+.top h1{font-size:17px;margin:0;font-weight:650}.top .meta{font-size:12.5px;opacity:.88;margin-top:2px}
+.prog{height:6px;background:rgba(255,255,255,.25);border-radius:9px;margin-top:10px;overflow:hidden}.prog i{display:block;height:100%;background:#fff;border-radius:9px;transition:width .3s}
+.view{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
+.nav{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);background:#fff;padding-bottom:env(safe-area-inset-bottom)}
+.nav button{border:0;background:none;font:inherit;font-size:11.5px;color:var(--mut);padding:8px 0 9px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+.nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nav button.on{color:var(--brand2);font-weight:650}
+.nav button.cam{color:#fff}.nav button.cam span.c{background:var(--new);width:44px;height:44px;border-radius:50%;display:grid;place-items:center;margin-top:-20px;box-shadow:0 3px 10px rgba(217,72,15,.4);border:3px solid #fff}
+.nav button.cam b{color:var(--new);font-weight:650}
+.stop{padding:16px 18px;border-bottom:1px solid var(--line)}
+.eyebrow{font-size:12px;color:var(--mut);font-weight:650;letter-spacing:.02em}
+.street{font-size:24px;font-weight:750;line-height:1.15;margin:4px 0 2px}
+.ort{color:var(--mut);font-size:14px}
+.gps{font-size:13px;color:var(--blue);font-weight:650;margin-top:6px}
+.pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.pill{font-size:12.5px;padding:3px 9px;border-radius:999px;background:#eef3f0;color:var(--brand2);font-weight:650}
+.pill.warn{background:#fff1e8;color:#b4470a}.pill.new{background:#fde8df;color:var(--new)}
+.next{display:flex;gap:14px;align-items:center;padding:14px 18px;background:#f7faf8;border-bottom:1px solid var(--line)}
+.arrow{flex:none;width:54px;height:54px;border-radius:14px;background:var(--brand);display:grid;place-items:center}
+.arrow svg{width:34px;height:34px;stroke:#fff;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.next b{font-size:17px;display:block;line-height:1.25}.next span{color:var(--mut);font-size:13px}
+.steps{list-style:none;margin:0;padding:6px 0}
+.steps li{display:flex;gap:12px;align-items:center;padding:8px 18px;cursor:pointer}
+.steps .ic{flex:none;width:28px;height:28px;border-radius:8px;background:#eef3f0;display:grid;place-items:center}
+.steps .ic svg{width:18px;height:18px;stroke:var(--brand2);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.steps .tx{flex:1;font-size:14px}.steps .d{color:var(--mut);font-size:12.5px;white-space:nowrap}
+.sec{padding:12px 18px 6px;font-size:12px;font-weight:750;color:var(--mut);letter-spacing:.02em}
+.bins{padding:0 18px 12px;display:flex;flex-direction:column;gap:6px}
+.bin{display:flex;gap:10px;align-items:center;font-size:13.5px;border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.bin .n{width:26px;height:26px;border-radius:50%;background:var(--brand);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;flex:none}
+.bin .n.new{background:var(--new)}
+.bin small{color:#b4470a}.bin a{margin-left:auto;font-size:12.5px;color:var(--brand2);white-space:nowrap}
+.bin img{width:52px;height:52px;object-fit:cover;border-radius:8px;flex:none}
+.actions{display:grid;grid-template-columns:56px 1fr;gap:8px;padding:10px 18px;border-top:1px solid var(--line);background:#fff}
+.btn{-webkit-appearance:none;font:inherit;border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px 14px;cursor:pointer;font-weight:650;color:var(--ink)}
+.btn.go{background:var(--acc);border-color:var(--acc);color:#fff;font-size:16px}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.newc{background:var(--new);border-color:var(--new);color:#fff}
+.btn.gm{grid-column:1/-1;color:var(--brand2);border-color:#cfe1d7;font-size:14px;text-align:center;text-decoration:none;padding:10px}
+.btn:disabled{opacity:.45}
+.list .row{display:flex;gap:12px;align-items:center;padding:10px 18px;border-bottom:1px solid #f0f3f1;cursor:pointer}
+.list .num{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:12.5px;background:var(--brand);color:#fff}
+.list .row.done .num{background:var(--done)}.list .row.done .s{text-decoration:line-through;color:var(--mut)}
+.list .row.cur{background:#fff6ef}.list .row.cur .num{background:var(--acc)}
+.list .num.new{background:var(--new)}
+.list .s{font-weight:650}.list small{display:block;color:var(--mut)}
+.list .k{margin-left:auto;font-size:12.5px;color:var(--mut);white-space:nowrap}
+.og{padding:12px 18px 6px;font-size:12px;font-weight:750;color:var(--mut);background:#fafbfa;border-bottom:1px solid var(--line)}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:14px 18px}
+.kp div{border:1px solid var(--line);border-radius:12px;padding:10px}.kp b{display:block;font-size:22px}.kp span{font-size:12px;color:var(--mut)}
+.form{padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.form label{font-size:12.5px;font-weight:650;color:var(--mut);display:block;margin-bottom:5px}
+.form select,.form textarea,.form input[type=text]{font:inherit;width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff}
+.shot{border:2px dashed #cfd8d3;border-radius:14px;min-height:150px;display:grid;place-items:center;text-align:center;color:var(--mut);cursor:pointer;overflow:hidden;position:relative;background:#fafbfa}
+.shot img{width:100%;max-height:260px;object-fit:cover;display:block}
+.shot svg{width:36px;height:36px;stroke:var(--new);fill:none;stroke-width:2}
+.posbox{display:flex;gap:8px;align-items:center;font-size:13.5px;border:1px solid var(--line);border-radius:10px;padding:10px}
+.posbox .dot{width:10px;height:10px;border-radius:50%;background:var(--done);flex:none}.posbox.ok .dot{background:var(--brand)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{color:var(--ink);font:inherit;font-size:13.5px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;cursor:pointer}
+.seg button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.hint{font-size:12.5px;color:var(--mut)}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:5000;display:none;max-width:90vw;text-align:center}
+#map{height:100%}.mapwrap{position:relative}
+.mp{width:30px;height:30px;border-radius:50%;background:var(--brand);color:#fff;font:700 12px/1 sans-serif;display:grid;place-items:center;border:2.5px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.35)}
+.mp.done{background:var(--done)}
+.mp.cur{background:var(--acc);width:40px;height:40px;font-size:15px;box-shadow:0 0 0 6px rgba(232,89,12,.25),0 1px 5px rgba(0,0,0,.35)}
+.mp.home{border-radius:9px;background:#c27c0e}
+.mp.new{background:var(--new);border-radius:9px}
+.bd{width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid var(--brand2)}
+.sm{width:14px;height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.pg{width:20px;height:20px;border-radius:6px;background:#fff;border:2px solid #7c3aed;color:#7c3aed;font:700 11px/16px sans-serif;text-align:center}
+.me{width:18px;height:18px;border-radius:50%;background:var(--blue);border:3px solid #fff;box-shadow:0 0 0 8px rgba(26,115,232,.22),0 1px 4px rgba(0,0,0,.4)}
+.pick{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-34px 0 0 -17px;z-index:900;pointer-events:none;display:none}
+.pick svg{width:34px;height:34px;fill:var(--new);stroke:#fff;stroke-width:1.5}
+.pickbar{position:absolute;left:12px;right:12px;bottom:24px;z-index:1000;display:none;gap:8px}
+.pickbar .btn{flex:1;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+.loc{position:absolute;right:12px;bottom:24px;z-index:1000;border:0;background:#fff;border-radius:14px;padding:11px 13px;font:650 14px sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer;color:var(--blue)}
+.loc.on{background:var(--blue);color:#fff}
+.street-label{background:rgba(20,32,27,.88);color:#fff;border:0;border-radius:8px;font-weight:650;font-size:12.5px;padding:3px 8px;box-shadow:none}.street-label:before{display:none}
+.leaflet-popup-content{margin:10px 12px;font-size:13.5px}.leaflet-popup-content img{width:220px;max-width:100%;border-radius:8px;display:block;margin:6px 0}
+.legend{background:#fff;padding:8px 10px;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.2);font-size:12px;line-height:1.8}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.fin{padding:40px 24px;text-align:center}
+.mob{display:none}
+@media (max-width:820px){
+ .app{grid-template-columns:1fr;grid-template-rows:40% 1fr}
+ .app.mapfull{grid-template-rows:1fr auto}
+ .app.mapfull .view,.app.mapfull .actions,.app.mapfull .top{display:none}
+ .mapwrap{order:-1}.panel{border-right:0;border-top:1px solid var(--line)}
+ .street{font-size:21px}.top{padding:10px 16px 9px}.top .meta{font-size:12px}
+ .legend{display:none}.mob{display:block}
+}
+@media print{.nav,.actions,.loc{display:none}}
+</style></head><body>
+<div class="app" id="app">
+ <div class="panel">
+  <div class="top"><h1 id="title">Mülleimer-Tour Bad Köstritz</h1><div class="meta" id="meta"></div><div class="prog"><i id="bar"></i></div></div>
+  <div class="view" id="view"></div>
+  <div class="actions" id="actions">
+   <button class="btn" id="back" aria-label="Zurück">◀</button>
+   <button class="btn go" id="go">Geleert, weiter ▶</button>
+   <a class="btn gm" id="gm" target="_blank" rel="noopener">In Google Maps navigieren</a>
+  </div>
+  <div class="nav" id="nav">
+   <button data-t="tour" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l18-8-8 18-2-8z"/></svg>Tour</button>
+   <button data-t="list"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Alle Halte</button>
+   <button data-t="add" class="cam"><span class="c"><svg viewBox="0 0 24 24" style="stroke:#fff"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span><b>Melden</b></button>
+   <button data-t="info"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>Übersicht</button>
+  </div>
+ </div>
+ <div class="mapwrap"><div id="map"></div>
+  <div class="pick" id="pick"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7z"/><circle cx="12" cy="9" r="2.5" fill="#fff"/></svg></div>
+  <div class="pickbar" id="pickbar"><button class="btn" id="pickCancel">Abbrechen</button><button class="btn newc" id="pickOk">Position übernehmen</button></div>
+  <button class="loc" id="loc">◎ Standort</button>
+ </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const N=window.APPDATA;const legs=N.legs;const nBase=legs.length-1;
+const KEY='bk-tour-v2';
+const ST={get(){try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}},set(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}}};
+let S=ST.get()||{cur:0,done:[]};let tab='tour';
+const col=(()=>{let dbp=null;const db=()=>dbp||(dbp=new Promise((res,rej)=>{const r=indexedDB.open('bk-muell',1);r.onupgradeneeded=()=>r.result.createObjectStore('meldungen',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+ const tx=async(mode,fn)=>{const d=await db();return new Promise((res,rej)=>{const t=d.transaction('meldungen',mode);const st=t.objectStore('meldungen');const out=fn(st);t.oncomplete=()=>res(out&&out.result!==undefined?out.result:out);t.onerror=()=>rej(t.error)})};
+ return{async page(){const all=await tx('readonly',st=>st.getAll());return{records:all||[],next:null}},
+  async add(data){const now=new Date().toISOString();const rec={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),data,author:{id:'me',name:'dieses Handy'},createdAt:now,updatedAt:now};await tx('readwrite',st=>st.put(rec));return rec},
+  async remove(id){await tx('readwrite',st=>st.delete(id))},subscribe(){return()=>{}}}})();
+let reports=[];
+const I={left:'<path d="M9 6 4 11l5 5"/><path d="M4 11h9a6 6 0 0 1 6 6v3"/>',right:'<path d="m15 6 5 5-5 5"/><path d="M20 11h-9a6 6 0 0 0-6 6v3"/>',
+'slight left':'<path d="M7 4H4v3"/><path d="M4 4l8 8v8"/>','slight right':'<path d="M17 4h3v3"/><path d="M20 4l-8 8v8"/>',
+'sharp left':'<path d="M8 15H4v-4"/><path d="M4 15 15 4v16"/>','sharp right':'<path d="M16 15h4v-4"/><path d="M20 15 9 4v16"/>',
+straight:'<path d="m7 9 5-5 5 5"/><path d="M12 4v16"/>',uturn:'<path d="M8 20V9a4 4 0 0 1 8 0v4"/><path d="m8 10 4 4 4-4" transform="translate(4 0)"/>',
+roundabout:'<circle cx="12" cy="10" r="4"/><path d="M12 14v6"/><path d="M19 7V3h-4"/><path d="m15 7 4-4"/>',depart:'<circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
+bin:'<path d="M5 7h14"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/>',flag:'<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'};
+const svg=k=>`<svg viewBox="0 0 24 24">${I[k]||I.straight}</svg>`;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fm=m=>m>=1000?(m/1000).toFixed(1).replace('.',',')+' km':(Math.round(m/10)*10||m)+' m';
+const fmin=s=>Math.max(1,Math.round(s/60))+' min';
+const TL={bin:'Mülleimer',bus:'Mülleimer an Haltestelle',foto:'Mülleimer (auf Foto bestätigt)',foto_q:'Mülleimer, wahrscheinlich: vor Ort prüfen',container:'Glas/Altkleider-Container',hof:'Wertstoffhof'};
+const TC={bin:'#16794a',bus:'#0f766e',foto:'#7c3aed',foto_q:'#a78bfa',container:'#2f6fb3',hof:'#c27c0e'};
+const KIND={muell:'Mülleimer',hund:'Hundekotbeutel-Spender',container:'Container',sonst:'Sonstiges'};
+const ME_NOTE='';const STATE={ok:'in Ordnung',voll:'voll',kaputt:'kaputt',fehlt:'fehlt / abgebaut'};
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2800)}
+function dist(a,b,c,d){const r=Math.PI/180;const x=(d-b)*r*Math.cos((a+c)/2*r),y=(c-a)*r;return Math.sqrt(x*x+y*y)*6371e3}
+
+/* ---------- map ---------- */
+const map=L.map('map',{zoomControl:false});L.control.zoom({position:'topright'}).addTo(map);
+L.tileLayer('https://tile.openstreetmap.de/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap-Mitwirkende'}).addTo(map);
+L.polygon(N.boundary,{color:'#14201b',weight:1.5,dashArray:'6 5',fill:false,interactive:false}).addTo(map);
+L.polyline(legs.flatMap(l=>l.geom),{color:'#16794a',weight:5,opacity:.25,interactive:false}).addTo(map);
+const doneLine=L.polyline([],{color:'#9aa7a0',weight:5,opacity:.6,interactive:false}).addTo(map);
+const curCasing=L.polyline([],{color:'#fff',weight:11,opacity:.95,interactive:false}).addTo(map);
+const curLine=L.polyline([],{color:'#e8590c',weight:7,interactive:false}).addTo(map);
+const allLayer=L.layerGroup(),playLayer=L.layerGroup(),markers=L.layerGroup().addTo(map),binLayer=L.layerGroup().addTo(map),labels=L.layerGroup().addTo(map),repLayer=L.layerGroup().addTo(map);
+L.marker([N.start.lat,N.start.lon],{icon:L.divIcon({className:'',html:'<div class="mp home">⌂</div>',iconSize:[30,30],iconAnchor:[15,15]}),zIndexOffset:500}).bindTooltip('Start und Ziel: '+N.start.name).addTo(map);
+N.items.forEach(i=>allLayer.addLayer(L.marker([i.lat,i.lon],{icon:L.divIcon({className:'',html:`<div class="sm" style="background:${TC[i.type]||'#16794a'}"></div>`,iconSize:[14,14],iconAnchor:[7,7]})}).bindPopup(`<b>${esc(TL[i.type]||i.label)}</b><br>${esc(i.street)}<br><small>${esc(i.ortsteil)} · Nr. ${i.nr}</small>${i.note?'<br><small>'+esc(i.note)+'</small>':''}${i.link?`<br><a href="${esc(i.link)}" target="_blank" rel="noopener">${i.type.startsWith('foto')?'Foto ansehen':'In OpenStreetMap'}</a>`:''}`)));
+(N.play||[]).filter(p=>p.kind==='playground').forEach(p=>playLayer.addLayer(L.marker([p.lat,p.lon],{icon:L.divIcon({className:'',html:'<div class="pg">S</div>',iconSize:[20,20],iconAnchor:[10,10]})}).bindPopup(`<b>${esc(p.name||'Spielplatz')}</b><br><small>Hier steht meist ein Mülleimer der Stadt. Vor Ort prüfen und über „Melden“ eintragen.</small>`)));
+const ov=L.control.layers(null,{'Alle Standorte (auch Container)':allLayer,'Spielplätze zum Prüfen':playLayer},{position:'topright',collapsed:true}).addTo(map);
+const leg=L.control({position:'bottomleft'});leg.onAdd=()=>{const d=L.DomUtil.create('div','legend');d.innerHTML='<div><i style="background:#e8590c"></i>Nächster Halt</div><div><i style="background:#16794a"></i>Halt der Tour</div><div><i style="background:#9aa7a0"></i>Erledigt</div><div><i style="background:#d9480f;border-radius:3px"></i>Neu gemeldet</div>';return d};leg.addTo(map);
+
+/* ---------- tour with reports inserted ---------- */
+function tourStops(){
+ // base legs as stops; reports inserted after the halt they are closest to (cheapest detour)
+ const pts=[N.start].concat(legs.map(l=>l.to));
+ const extra=reports.filter(r=>r.data.kind!=='container'&&r.data.state!=='fehlt').map(r=>{
+  let best=0,bc=1e12;for(let k=0;k<pts.length-1;k++){const a=pts[k],b=pts[k+1];const c=dist(a.lat,a.lon,r.data.lat,r.data.lon)+dist(r.data.lat,r.data.lon,b.lat,b.lon)-dist(a.lat,a.lon,b.lat,b.lon);if(c<bc){bc=c;best=k}}
+  return {after:best,r}});
+ const res=[];legs.forEach((l,k)=>{extra.filter(e=>e.after===k).forEach(e=>res.push({kind:'rep',r:e.r,to:{n:'+',street:e.r.data.street||'Neu gemeldet',ortsteil:e.r.data.ortsteil||'',lat:e.r.data.lat,lon:e.r.data.lon}}));res.push({kind:'leg',i:k,l,to:l.to})});
+ return res;
+}
+let T=tourStops();
+function keyOf(s){return s.kind==='leg'?'L'+s.i:'R'+s.r.id}
+function curIdx(){let i=T.findIndex(s=>keyOf(s)===S.curKey);if(i<0){i=Math.min(S.cur||0,T.length-1)}return i}
+function save(){ST.set(S)}
+
+function drawMap(fit){
+ markers.clearLayers();binLayer.clearLayers();labels.clearLayers();
+ const ci=curIdx();const cs=T[ci];
+ T.forEach((s,k)=>{if(s.kind==='leg'&&s.to.end)return;const isCur=k===ci,isDone=S.done.includes(keyOf(s));
+  const cls=s.kind==='rep'?'new':'';const c=isCur?'cur':(isDone?'done':cls);
+  const m=L.marker([s.to.lat,s.to.lon],{icon:L.divIcon({className:'',html:`<div class="mp ${c}">${s.kind==='rep'?'+':s.to.n}</div>`,iconSize:isCur?[40,40]:[30,30],iconAnchor:isCur?[20,20]:[15,15]}),zIndexOffset:isCur?1000:(s.kind==='rep'?300:0)});
+  m.on('click',()=>{S.curKey=keyOf(s);save();setTab('tour');render(true)});m.bindTooltip(`${s.kind==='rep'?'Neu':s.to.n} · ${esc(s.to.street)}`);markers.addLayer(m)});
+ const doneLegs=T.slice(0,ci).filter(s=>s.kind==='leg').map(s=>s.l.geom);doneLine.setLatLngs(doneLegs);
+ if(cs.kind==='leg'){curLine.setLatLngs(cs.l.geom);curCasing.setLatLngs(cs.l.geom);
+  cs.to.bins.forEach(b=>binLayer.addLayer(L.marker([b.lat,b.lon],{icon:L.divIcon({className:'',html:'<div class="bd"></div>',iconSize:[12,12],iconAnchor:[6,6]})}).bindTooltip(TL[b.type]||'Mülleimer')));
+  const seen=new Set();cs.l.steps.forEach(s=>{const nm=(s.t.match(/(?:in|auf) (.+)$/)||[])[1];if(nm&&!seen.has(nm)){seen.add(nm);labels.addLayer(L.tooltip({permanent:true,direction:'right',className:'street-label',offset:[8,0]}).setLatLng(s.loc).setContent(esc(nm)))}});
+ }else{curLine.setLatLngs([]);curCasing.setLatLngs([])}
+ if(fit){let b;if(cs.kind==='leg'&&cs.l.geom.length){b=L.latLngBounds(cs.l.geom);b.extend([cs.to.lat,cs.to.lon]);map.fitBounds(b,{padding:[50,50],maxZoom:17})}else map.setView([cs.to.lat,cs.to.lon],17)}
+}
+function drawReports(){
+ repLayer.clearLayers();
+ reports.forEach(r=>{const d=r.data;const m=L.marker([d.lat,d.lon],{icon:L.divIcon({className:'',html:'<div class="mp new" style="width:26px;height:26px;font-size:13px">+</div>',iconSize:[26,26],iconAnchor:[13,13]}),zIndexOffset:200});
+  m.bindPopup(()=>`<b>${esc(KIND[d.kind]||'Mülleimer')}</b>${d.state&&d.state!=='ok'?` · <span style="color:#d9480f">${esc(STATE[d.state])}</span>`:''}<br>${esc(d.street||'')}${d.photo?`<img src="${d.photo}" alt="">`:''}${d.note?esc(d.note)+'<br>':''}<small>Gemeldet von ${esc(r.author&&r.author.name||'Gast')} · ${new Date(r.createdAt).toLocaleDateString('de-DE')}</small>${canEdit(r)?`<br><a href="#" onclick="delRep('${r.id}');return false">Meldung löschen</a>`:''}`);
+  repLayer.addLayer(m)});
+}
+function canEdit(r){return true}
+let _delArm=null;window.delRep=async id=>{if(_delArm!==id){_delArm=id;toast('Zum Löschen nochmal tippen');setTimeout(()=>_delArm=null,4000);return}try{await col.remove(id);reports=reports.filter(r=>r.id!==id);refreshTour();toast('Gelöscht')}catch(e){toast('Löschen ging nicht: '+(e.code||e.message))}};
+
+/* ---------- views ---------- */
+function binsTotal(){return N.bins+reports.filter(r=>r.data.kind!=='container'&&r.data.state!=='fehlt').length}
+function tourView(){
+ const ci=curIdx(),s=T[ci],t=s.to;const nHalts=T.filter(x=>!(x.kind==='leg'&&x.to.end)).length;
+ const pos=T.slice(0,ci+1).filter(x=>!(x.kind==='leg'&&x.to.end)).length;
+ if(s.kind==='rep'){const d=s.r.data;
+  return `<div class="stop"><div class="eyebrow">HALT ${pos} VON ${nHalts} · NEU GEMELDET</div><div class="street">${esc(t.street)}</div><div class="ort">${esc(t.ortsteil)}</div><div class="gps" id="gps"></div>
+  <div class="pills"><span class="pill new">${esc(KIND[d.kind]||'Mülleimer')}</span>${d.state&&d.state!=='ok'?`<span class="pill warn">${esc(STATE[d.state])}</span>`:''}</div></div>
+  <div class="next"><div class="arrow" style="background:var(--new)">${svg('cam')}</div><div><b>Diesen Punkt hat jemand nachgetragen</b><span>Für den Weg dahin „In Google Maps navigieren“ nutzen</span></div></div>
+  ${d.photo?`<div style="padding:12px 18px"><img src="${d.photo}" style="width:100%;border-radius:12px" alt=""></div>`:''}${d.note?`<div class="sec">NOTIZ</div><div style="padding:0 18px 14px">${esc(d.note)}</div>`:''}<div style="padding:6px 18px 18px" class="hint">Gemeldet von ${esc(s.r.author&&s.r.author.name||'Gast')} am ${new Date(s.r.createdAt).toLocaleDateString('de-DE')}${canEdit(s.r)?` · <a href="#" onclick="delRep('${s.r.id}');return false" style="color:#d9480f">Meldung löschen</a>`:''}</div>`}
+ const l=s.l;const nxt=l.steps[1]||l.steps[0];
+ const w=t.walk>40?`<span class="pill warn">ca. ${t.walk} m zu Fuß</span>`:'';
+ let h=`<div class="stop"><div class="eyebrow">${t.end?'LETZTE FAHRT':`HALT ${pos} VON ${nHalts}`} · ${fm(l.dist)} · ${fmin(l.dur)}</div>
+ <div class="street">${esc(t.street)}</div><div class="ort">${esc(t.ortsteil)}</div><div class="gps" id="gps"></div>
+ <div class="pills">${t.end?'':`<span class="pill">${t.bins.length} Mülleimer</span>`}${w}</div></div>`;
+ if(nxt)h+=`<div class="next"><div class="arrow">${svg(nxt.i)}</div><div><b>${esc(nxt.t)}</b><span>nach ${fm(l.steps[0].d)}</span></div></div>`;
+ h+=`<div class="sec">SO FÄHRST DU</div><ul class="steps">`+l.steps.map((s,k)=>`<li data-k="${k}"><div class="ic">${svg(s.i)}</div><div class="tx">${esc(s.t)}</div><div class="d">${s.d?fm(s.d):''}</div></li>`).join('')+
+ `<li><div class="ic">${svg(t.end?'flag':'bin')}</div><div class="tx"><b>${t.end?'Tour geschafft':'Anhalten: '+esc(t.street)}</b></div></li></ul>`;
+ if(!t.end)h+=`<div class="sec">HIER LEEREN</div><div class="bins">`+t.bins.map(b=>`<div class="bin"><div class="n">${b.nr}</div><div>${esc(TL[b.type]||b.label)}${b.note&&!/^zuletzt/.test(b.note)?`<br><small>${esc(b.note)}</small>`:''}</div>${b.link?`<a href="${esc(b.link)}" target="_blank" rel="noopener">${b.type.startsWith('foto')?'Foto':'Karte'}</a>`:''}</div>`).join('')+'</div>';
+ return h;
+}
+function listView(){
+ let h='',last='';const ci=curIdx();
+ T.forEach((s,k)=>{const t=s.to;const o=s.kind==='leg'&&t.end?'ZURÜCK':(t.ortsteil||'Neu gemeldet').toUpperCase();if(o!==last){h+=`<div class="og">${esc(o)}</div>`;last=o}
+  h+=`<div class="row ${S.done.includes(keyOf(s))?'done':''} ${k===ci?'cur':''}" data-k="${k}"><div class="num ${s.kind==='rep'?'new':''}">${s.kind==='rep'?'+':(t.end?'⌂':t.n)}</div><div><div class="s">${esc(t.street)}</div><small>${s.kind==='rep'?'neu gemeldet':(t.end?'Ende':t.bins.length+' Mülleimer')}${t.walk>40?' · zu Fuß':''}</small></div><div class="k">${s.kind==='leg'?fm(s.l.dist):''}</div></div>`});
+ return `<div class="list">${h}</div>`;
+}
+let draft=null;
+function addView(){
+ const d=draft;
+ return `<div class="form">
+ <div><label>1. Foto</label><div class="shot" id="shot">${d.photo?`<img src="${d.photo}" alt="">`:`<div>${'<svg viewBox="0 0 24 24">'+I.cam+'</svg>'}<div style="margin-top:6px;font-weight:650;color:var(--new)">Foto aufnehmen</div><div class="hint">Tippen öffnet die Kamera</div></div>`}</div>
+  <input type="file" id="file" accept="image/*" capture="environment" style="display:none"></div>
+ <div><label>2. Standort</label><div class="posbox ${d.lat?'ok':''}" id="posbox"><span class="dot"></span><span style="flex:1">${d.lat?`${esc(d.street||'Position gesetzt')}<br><small class="hint">${d.lat.toFixed(5)}, ${d.lon.toFixed(5)}${d.acc?' · ±'+Math.round(d.acc)+' m':''}</small>`:'Noch keine Position'}</span></div>
+  <div style="display:flex;gap:8px;margin-top:8px"><button class="btn" id="useGps" style="flex:1">◎ Mein Standort</button><button class="btn" id="onMap" style="flex:1">Auf Karte setzen</button></div></div>
+ <div><label>3. Was steht da?</label><div class="seg" id="kind">${Object.entries(KIND).map(([k,v])=>`<button data-v="${k}" class="${d.kind===k?'on':''}">${v}</button>`).join('')}</div></div>
+ <div><label>Zustand</label><div class="seg" id="state">${Object.entries(STATE).map(([k,v])=>`<button data-v="${k}" class="${d.state===k?'on':''}">${v}</button>`).join('')}</div></div>
+ <div><label>Notiz (optional)</label><textarea id="note" rows="2" placeholder="z. B. am Spielplatz neben der Bank">${esc(d.note||'')}</textarea></div>
+ <button class="btn newc" id="saveRep" style="padding:14px;font-size:16px">Speichern</button>
+ <div class="hint">Meldungen werden auf diesem Handy gespeichert. Unter „Übersicht“ kannst du sie teilen, als Excel laden oder als Bericht drucken.</div>
+ </div>`;
+}
+function infoView(){
+ const c={};N.items.forEach(i=>{if(['bin','bus','foto','foto_q'].includes(i.type))c[i.ortsteil]=(c[i.ortsteil]||0)+1});
+ reports.forEach(r=>{if(r.data.kind!=='container'){const o=r.data.ortsteil||'Neu gemeldet';c[o]=(c[o]||0)+1}});
+ const st={};reports.forEach(r=>{if(r.data.state&&r.data.state!=='ok')st[r.data.state]=(st[r.data.state]||0)+1});
+ return `<div class="kp"><div><b>${binsTotal()}</b><span>Mülleimer</span></div><div><b>${reports.length}</b><span>neu gemeldet</span></div><div><b>${String(N.km).replace('.',',')} km</b><span>Tour, ca. ${N.minutes} min</span></div></div>
+ <div class="sec">MÜLLEIMER JE ORTSTEIL</div><div class="bins">${Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="bin"><div style="flex:1">${esc(k)}</div><b>${v}</b></div>`).join('')}</div>
+ ${Object.keys(st).length?`<div class="sec">GEMELDETE PROBLEME</div><div class="bins">${Object.entries(st).map(([k,v])=>`<div class="bin"><div style="flex:1">${esc(STATE[k])}</div><b>${v}</b></div>`).join('')}</div>`:''}
+ <div class="sec">NEUE MELDUNGEN</div><div class="bins">${reports.length?reports.slice().sort((a,b)=>b.createdAt>a.createdAt?1:-1).map(r=>`<div class="bin" data-r="${r.id}" style="cursor:pointer">${r.data.photo?`<img src="${r.data.photo}" alt="">`:'<div class="n new">+</div>'}<div><b>${esc(KIND[r.data.kind]||'Mülleimer')}</b><br><span class="hint">${esc(r.data.street||'')} · ${new Date(r.createdAt).toLocaleDateString('de-DE')}</span>${r.data.state&&r.data.state!=='ok'?`<br><small>${esc(STATE[r.data.state])}</small>`:''}</div></div>`).join(''):'<div class="hint">Noch keine. Über „Melden“ fehlende Mülleimer mit Foto eintragen.</div>'}</div>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:6px 18px 18px"><button class="btn pri" id="share" style="grid-column:1/-1">Meldungen teilen (WhatsApp, E-Mail …)</button><button class="btn" id="report">Bericht drucken / PDF</button><button class="btn" id="csv">Liste als Excel</button><button class="btn" id="reset" style="grid-column:1/-1">Tour zurücksetzen</button></div>
+ <div class="hint" style="padding:0 18px 20px">Datenstand ${esc(N.stand)}. Grundlage: OpenStreetMap und Straßenfotos (Mapillary), private Tonnen aussortiert. Eigene Meldungen sind nur auf diesem Gerät gespeichert, bis du sie teilst.</div>`;
+}
+
+/* ---------- render ---------- */
+var render=function(fit){
+ const v=document.getElementById('view');
+ v.innerHTML=tab==='tour'?tourView():tab==='list'?listView():tab==='add'?addView():infoView();
+ if(tab!=='add')v.scrollTop=0;
+ document.getElementById('actions').style.display=tab==='tour'?'grid':'none';
+ document.getElementById('bar').parentNode.style.display='block';
+ const nh=T.filter(x=>!(x.kind==='leg'&&x.to.end)).length;
+ const dn=T.filter(x=>!(x.kind==='leg'&&x.to.end)&&S.done.includes(keyOf(x)));
+ const bd=dn.reduce((a,x)=>a+(x.kind==='leg'?x.to.bins.length:1),0);
+ document.getElementById('bar').style.width=(dn.length/nh*100)+'%';
+ document.getElementById('meta').textContent=`${bd} von ${binsTotal()} Mülleimern geleert · ${String(N.km).replace('.',',')} km · ca. ${N.minutes} min Fahrt`;
+ const ci=curIdx(),t=T[ci].to;
+ document.getElementById('gm').href=`https://www.google.com/maps/dir/?api=1&destination=${t.lat},${t.lon}&travelmode=driving`;
+ document.getElementById('go').textContent=t.end?'Tour beenden ✓':'Geleert, weiter ▶';
+ document.getElementById('back').disabled=ci===0;
+ wire();drawMap(fit&&tab==='tour');upd();
+};
+function wire(){
+ const v=document.getElementById('view');
+ v.querySelectorAll('.steps li[data-k]').forEach(li=>li.onclick=()=>{const s=T[curIdx()].l.steps[+li.dataset.k];map.setView(s.loc,18)});
+ v.querySelectorAll('.row').forEach(r=>r.onclick=()=>{S.curKey=keyOf(T[+r.dataset.k]);save();setTab('tour');render(true)});
+ v.querySelectorAll('[data-r]').forEach(r=>r.onclick=()=>{const x=reports.find(y=>y.id===r.dataset.r);if(x)map.setView([x.data.lat,x.data.lon],18)});
+ const csv=document.getElementById('csv');if(csv)csv.onclick=exportCsv;const sh=document.getElementById('share');if(sh)sh.onclick=shareReports;const rp=document.getElementById('report');if(rp)rp.onclick=printReport;
+ const rs=document.getElementById('reset');if(rs)rs.onclick=()=>{if(rs.dataset.arm){S={cur:0,done:[]};save();setTab('tour');render(true)}else{rs.dataset.arm=1;rs.textContent='Wirklich zurücksetzen?';setTimeout(()=>{rs.dataset.arm='';rs.textContent='Tour zurücksetzen'},4000)}};
+ if(tab==='add')wireAdd();
+}
+function setTab(t){tab=t;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));if(t==='add'&&!draft)draft={kind:'muell',state:'ok'}}
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{setTab(b.dataset.t);render(b.dataset.t==='tour');if(b.dataset.t==='add'&&!draft.lat)getPos(true);});
+document.getElementById('go').onclick=()=>{
+ const ci=curIdx(),k=keyOf(T[ci]);if(!S.done.includes(k))S.done.push(k);
+ if(ci<T.length-1){S.curKey=keyOf(T[ci+1]);save();render(true)}
+ else{save();document.getElementById('view').innerHTML=`<div class="fin"><div style="font-size:46px">✓</div><h2>Tour geschafft</h2><p>${binsTotal()} Mülleimer geleert.</p></div>`;document.getElementById('actions').style.display='none'}
+};
+document.getElementById('back').onclick=()=>{const ci=curIdx();if(ci>0){S.curKey=keyOf(T[ci-1]);save();render(true)}};
+
+/* ---------- location ---------- */
+let me=null,meAcc=null,meM=null,follow=false,watch=null;
+function startWatch(cb){if(!navigator.geolocation){toast('Standort wird von diesem Browser nicht unterstützt');return}
+ if(watch===null)watch=navigator.geolocation.watchPosition(p=>{me=[p.coords.latitude,p.coords.longitude];meAcc=p.coords.accuracy;
+  if(!meM)meM=L.marker(me,{icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[18,18],iconAnchor:[9,9]}),zIndexOffset:2000}).addTo(map);else meM.setLatLng(me);
+  if(follow)map.setView(me,Math.max(map.getZoom(),17));upd();if(cb){const c=cb;cb=null;c()}},
+  e=>{toast('Kein Standort. Bitte Standortzugriff erlauben oder „Auf Karte setzen“ nutzen.');follow=false;document.getElementById('loc').classList.remove('on');watch=null},{enableHighAccuracy:true,maximumAge:3000,timeout:20000});
+ else if(cb&&me)cb();}
+function upd(){const g=document.getElementById('gps');if(!g||!me)return;const t=T[curIdx()].to;const m=dist(me[0],me[1],t.lat,t.lon);g.textContent=m<40?'● Du bist da':'● Noch '+fm(Math.round(m))+' Luftlinie bis zum Halt'}
+document.getElementById('loc').onclick=()=>{follow=!follow;document.getElementById('loc').classList.toggle('on',follow);if(follow){startWatch(()=>map.setView(me,17));if(me)map.setView(me,17)}};
+map.on('dragstart',()=>{if(follow){follow=false;document.getElementById('loc').classList.remove('on')}});
+
+/* ---------- melden ---------- */
+function nearestStreet(lat,lon){let best=null,bd=1e9;legs.forEach(l=>l.steps.forEach(s=>{const nm=(s.t.match(/(?:in|auf) (.+)$/)||[])[1];if(!nm)return;const d=dist(lat,lon,s.loc[0],s.loc[1]);if(d<bd){bd=d;best=nm}}));N.items.forEach(i=>{const d=dist(lat,lon,i.lat,i.lon);if(d<bd&&i.street){bd=d;best=i.street.replace(/^Bad Köstritz, /,'')}});return bd<400?best:''}
+function nearestOrt(lat,lon){let best='Bad Köstritz',bd=1e9;N.items.forEach(i=>{const d=dist(lat,lon,i.lat,i.lon);if(d<bd){bd=d;best=i.ortsteil}});return best}
+function setDraftPos(lat,lon,acc){draft.lat=lat;draft.lon=lon;draft.acc=acc||null;draft.street=nearestStreet(lat,lon);draft.ortsteil=nearestOrt(lat,lon);
+ if(tab==='add')render(false);if(window._dm)map.removeLayer(window._dm);window._dm=L.marker([lat,lon],{icon:L.divIcon({className:'',html:'<div class="mp new">+</div>',iconSize:[30,30],iconAnchor:[15,15]})}).addTo(map);map.setView([lat,lon],18)}
+function getPos(quiet){startWatch(()=>{if(draft&&me&&(!draft.lat||!quiet))setDraftPos(me[0],me[1],meAcc)});if(me&&draft&&!quiet)setDraftPos(me[0],me[1],meAcc)}
+function wireAdd(){
+ const f=document.getElementById('file');document.getElementById('shot').onclick=()=>f.click();
+ f.onchange=async()=>{const file=f.files[0];if(!file)return;toast('Foto wird verkleinert …');try{const g=exifGps(await file.slice(0,262144).arrayBuffer());draft.photo=await shrink(file,900,.62);if(g&&!draft.lat){setDraftPos(g[0],g[1],null);toast('Standort aus dem Foto übernommen ✓')}else render(false)}catch(e){toast('Foto konnte nicht gelesen werden')}};
+ document.getElementById('useGps').onclick=()=>getPos(false);
+ document.getElementById('onMap').onclick=startPick;
+ document.querySelectorAll('#kind button').forEach(b=>b.onclick=()=>{draft.kind=b.dataset.v;render(false)});
+ document.querySelectorAll('#state button').forEach(b=>b.onclick=()=>{draft.state=b.dataset.v;render(false)});
+ document.getElementById('note').oninput=e=>draft.note=e.target.value;
+ document.getElementById('saveRep').onclick=saveRep;
+}
+function exifGps(buf){try{const v=new DataView(buf);if(v.getUint16(0)!==0xFFD8)return null;let o=2;
+ while(o<v.byteLength){const m=v.getUint16(o);const len=v.getUint16(o+2);if(m===0xFFE1&&v.getUint32(o+4)===0x45786966){const t=o+10;const le=v.getUint16(t)===0x4949;
+  const g16=x=>v.getUint16(x,le),g32=x=>v.getUint32(x,le);const ifd0=t+g32(t+4);let gps=0;const n0=g16(ifd0);
+  for(let i=0;i<n0;i++){const e=ifd0+2+i*12;if(g16(e)===0x8825)gps=t+g32(e+8)}if(!gps)return null;
+  const n=g16(gps);const r={};for(let i=0;i<n;i++){const e=gps+2+i*12;const tag=g16(e);
+   if(tag===1||tag===3)r[tag]=String.fromCharCode(v.getUint8(e+8));
+   if(tag===2||tag===4){const a=t+g32(e+8);const rat=k=>g32(a+k*8)/g32(a+k*8+4);r[tag]=rat(0)+rat(1)/60+rat(2)/3600}}
+  if(r[2]==null||r[4]==null)return null;let lat=r[2],lon=r[4];if(r[1]==='S')lat=-lat;if(r[3]==='W')lon=-lon;return lat&&lon?[lat,lon]:null}
+  if((m&0xFF00)!==0xFF00)break;o+=2+len}}catch(e){}return null}
+function shrink(file,max,q){return new Promise((res,rej)=>{const url=URL.createObjectURL(file);const img=new Image();img.onload=()=>{const s=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',q))};img.onerror=rej;img.src=url})}
+function startPick(){document.getElementById('app').classList.add('mapfull');document.getElementById('pick').style.display='block';document.getElementById('pickbar').style.display='flex';document.getElementById('loc').style.display='none';
+ setTimeout(()=>{map.invalidateSize();if(draft.lat)map.setView([draft.lat,draft.lon],18);else if(me)map.setView(me,18)},50);toast('Karte verschieben, bis die Nadel auf dem Mülleimer steht')}
+function endPick(){document.getElementById('app').classList.remove('mapfull');document.getElementById('pick').style.display='none';document.getElementById('pickbar').style.display='none';document.getElementById('loc').style.display='';setTimeout(()=>map.invalidateSize(),50)}
+document.getElementById('pickCancel').onclick=endPick;
+document.getElementById('pickOk').onclick=()=>{const c=map.getCenter();endPick();setDraftPos(c.lat,c.lng,null)};
+async function saveRep(){
+ const ne=document.getElementById('note');if(ne)draft.note=ne.value;
+ if(!draft.lat){toast('Bitte zuerst den Standort setzen');return}
+ if(!col){toast('Speichern geht nur in der geteilten Ansicht');return}
+ const b=document.getElementById('saveRep');b.disabled=true;b.textContent='Speichert …';
+ const data={kind:draft.kind,state:draft.state,lat:+draft.lat.toFixed(6),lon:+draft.lon.toFixed(6),street:draft.street||'',ortsteil:draft.ortsteil||'',note:(draft.note||'').slice(0,500),photo:draft.photo||''};
+ let rec=null;const hadPhoto=!!data.photo;
+ for(const q of [null,[640,.55],[420,.5],[0]]){
+  try{if(q&&q[0]===0)data.photo='';else if(q&&data.photo){data.photo=await reshrink(data.photo,q[0],q[1])}
+   rec=await col.add(data);break}catch(e){if(e.code!=='too_big'){toast('Speichern ging nicht: '+(e.code||e.message));b.disabled=false;b.textContent='Speichern';return}}
+ }
+ if(!rec){toast('Speichern ging nicht');b.disabled=false;b.textContent='Speichern';return}
+ reports.push(rec);refreshTour();if(window._dm){map.removeLayer(window._dm);window._dm=null}
+ draft={kind:'muell',state:'ok'};toast(hadPhoto&&!data.photo?'Gespeichert ✓ (ohne Foto, Bild war zu groß)':'Gespeichert ✓');setTab('info');render(false);map.setView([data.lat,data.lon],17)}
+function reshrink(dataUrl,max,q){return new Promise(res=>{const img=new Image();img.onload=()=>{const s=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',q))};img.src=dataUrl})}
+function exportCsv(){
+ const rows=[['Nr','Art','Straße','Ortsteil','Breite','Länge','Zustand','Hinweis','Quelle']];
+ N.items.forEach(i=>rows.push([i.nr,TL[i.type]||i.label,i.street,i.ortsteil,i.lat,i.lon,'',i.note||'','Karte']));
+ reports.forEach((r,k)=>rows.push(['N'+(k+1),KIND[r.data.kind],r.data.street,r.data.ortsteil,r.data.lat,r.data.lon,STATE[r.data.state]||'',r.data.note||'','Meldung '+new Date(r.createdAt).toLocaleDateString('de-DE')]));
+ const csv=rows.map(r=>r.map(c=>'"'+String(c??'').replace(/"/g,'""')+'"').join(';')).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));a.download='muelleimer-bad-koestritz.csv';document.body.appendChild(a);a.click();a.remove()}
+
+function csvText(){const rows=[['Nr','Art','Straße','Ortsteil','Breite','Länge','Zustand','Hinweis','Quelle']];
+ N.items.forEach(i=>rows.push([i.nr,TL[i.type]||i.label,i.street,i.ortsteil,i.lat,i.lon,'',i.note||'','Karte']));
+ reports.forEach((r,k)=>rows.push(['N'+(k+1),KIND[r.data.kind],r.data.street,r.data.ortsteil,r.data.lat,r.data.lon,STATE[r.data.state]||'',r.data.note||'','Meldung '+new Date(r.createdAt).toLocaleDateString('de-DE')]));
+ return '\ufeff'+rows.map(r=>r.map(c=>'"'+String(c??'').replace(/"/g,'""')+'"').join(';')).join('\n')}
+function dataUrlToFile(u,name){const [h,b]=u.split(',');const bin=atob(b);const a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new File([a],name,{type:'image/jpeg'})}
+async function shareReports(){
+ if(!reports.length){toast('Noch keine Meldungen');return}
+ const text='Mülleimer-Meldungen Bad Köstritz\n\n'+reports.map((r,k)=>`N${k+1}: ${KIND[r.data.kind]}${r.data.state&&r.data.state!=='ok'?' ('+STATE[r.data.state]+')':''}, ${r.data.street||''} ${r.data.ortsteil||''}\nhttps://maps.google.com/?q=${r.data.lat},${r.data.lon}${r.data.note?'\n'+r.data.note:''}`).join('\n\n');
+ const files=[new File([csvText()],'muelleimer-bad-koestritz.csv',{type:'text/csv'})].concat(reports.filter(r=>r.data.photo).map((r,k)=>dataUrlToFile(r.data.photo,'meldung-'+(reports.indexOf(r)+1)+'.jpg')));
+ try{if(navigator.canShare&&navigator.canShare({files})){await navigator.share({title:'Mülleimer-Meldungen',text,files});return}if(navigator.share){await navigator.share({title:'Mülleimer-Meldungen',text});return}}catch(e){if(e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(text);toast('Text kopiert. Excel wird geladen.')}catch(e){}exportCsv()}
+function printReport(){
+ const w=window.open('','_blank');if(!w){toast('Bitte Pop-ups erlauben');return}
+ const rows=reports.map((r,k)=>`<div class="c">${r.data.photo?`<img src="${r.data.photo}">`:'<div class="np">kein Foto</div>'}<div><b>N${k+1} · ${esc(KIND[r.data.kind])}</b>${r.data.state&&r.data.state!=='ok'?` · <span style="color:#d9480f">${esc(STATE[r.data.state])}</span>`:''}<br>${esc(r.data.street||'')} · ${esc(r.data.ortsteil||'')}<br><small>${r.data.lat.toFixed(5)}, ${r.data.lon.toFixed(5)} · ${new Date(r.createdAt).toLocaleDateString('de-DE')}</small>${r.data.note?'<br>'+esc(r.data.note):''}</div></div>`).join('');
+ w.document.write(`<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Meldungen Mülleimer Bad Köstritz</title><style>body{font:11pt -apple-system,Helvetica,Arial,sans-serif;margin:16mm;color:#14201b}h1{font-size:18pt;margin:0}.s{color:#66756d;margin-bottom:12px}.c{display:flex;gap:12px;border-bottom:1px solid #e4e9e6;padding:10px 0;page-break-inside:avoid}.c img{width:45mm;height:34mm;object-fit:cover;border-radius:4px}.np{width:45mm;height:34mm;background:#f4f6f5;display:grid;place-items:center;color:#999;font-size:9pt}small{color:#66756d}</style></head><body><h1>Neu gemeldete Mülleimer · Bad Köstritz</h1><div class="s">${reports.length} Meldungen · Stand ${new Date().toLocaleDateString('de-DE')}</div>${rows||'<p>Keine Meldungen.</p>'}<script>setTimeout(()=>print(),600)<\/script></body></html>`);w.document.close()}
+function refreshTour(){T=tourStops();drawReports();render(false)}
+async function loadReports(){if(!col)return;try{let all=[],after;for(let k=0;k<20;k++){const p=await col.page({after,limit:100});all=all.concat(p.records||[]);if(!p.next)break;after=p.next}reports=all;refreshTour()}catch(e){console.warn(e)}
+ try{col.subscribe(ev=>{if(ev.op==='add'&&!reports.find(r=>r.id===ev.record.id))reports.push(ev.record);else if(ev.op==='update')reports=reports.map(r=>r.id===ev.record.id?ev.record:r);else if(ev.op==='remove')reports=reports.filter(r=>r.id!==ev.record.id);refreshTour()})}catch(e){}}
+render(true);loadReports();
+</script></body></html>
