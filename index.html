@@ -204,6 +204,9 @@ details.way summary span{margin-left:auto}
 @media (max-width:820px){.toast{bottom:auto;top:calc(env(safe-area-inset-top) + 14px)}}
 @media (max-width:820px) and (max-height:780px){.app{grid-template-rows:30% 1fr}.next span:not(.nd){display:none}.next{padding:7px 14px}.stop{padding:8px 16px 6px}.chkh{display:none}}
 @media (max-width:380px){.street{font-size:20px}.cbb button{font-size:16px;min-height:52px}.cbb .no{font-size:14.5px}.btn.go{font-size:17px}}
+.sw{position:relative;overflow:hidden}.sw>:last-child{position:relative;z-index:1;background:#fff;transition:transform .2s;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.sw .swdel{position:absolute;right:0;top:0;bottom:0;width:104px;border:0;background:#d9480f;color:#fff;font:inherit;font-weight:750;font-size:14.5px;line-height:1.2;cursor:pointer}
+.bins .sw{border-radius:12px}.list .sw>.row.cur{background:#fff6ef}
 @media print{.nav,.actions,.loc{display:none}}
 </style></head><body>
 <div class="app" id="app">
@@ -345,7 +348,8 @@ let wayOpen=matchMedia('(min-width:821px)').matches,autoT=null;
 function listView(){
  let h='',last='';const ci=curIdx();
  T.forEach((s,k)=>{const t=s.to;const o=s.kind==='leg'&&t.end?'ZURÜCK':(t.ortsteil||'Neu gemeldet').toUpperCase();if(o!==last){h+=`<div class="og">${esc(o)}</div>`;last=o}
-  h+=`<div class="row ${S.done.includes(keyOf(s))?'done':''} ${k===ci?'cur':''}" data-k="${k}"><div class="num ${s.kind==='rep'?'new':''}">${s.kind==='rep'?'+':(t.end?'⌂':(dyn?k+1:t.n))}</div><div><div class="s">${esc(t.street)}</div><small>${s.kind==='rep'?'neu gemeldet':(t.end?'Ende':t.bins.length+' Mülleimer')}${t.walk>40?' · zu Fuß':''}</small></div><div class="k">${s.l?fm(s.l.dist):''}</div></div>`});
+  const del=s.kind==='rep'?`<button class="swdel" data-del="R:${s.r.id}">Löschen</button>`:(t.end?'':`<button class="swdel" data-del="H:${k}">Gibt es<br>nicht</button>`);
+  h+=`<div class="sw">${del}<div class="row ${S.done.includes(keyOf(s))?'done':''} ${k===ci?'cur':''}" data-k="${k}"><div class="num ${s.kind==='rep'?'new':''}">${s.kind==='rep'?'+':(t.end?'⌂':(dyn?k+1:t.n))}</div><div><div class="s">${esc(t.street)}</div><small>${s.kind==='rep'?'neu gemeldet':(t.end?'Ende':t.bins.length+' Mülleimer')}${t.walk>40?' · zu Fuß':''}</small></div><div class="k">${s.l?fm(s.l.dist):''}</div></div></div>`});
  return `<div class="list">${h}</div>`;
 }
 let draft=null;
@@ -371,7 +375,7 @@ function infoView(){
  <div class="sec">MÜLLEIMER JE ORTSTEIL</div><div class="bins">${Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="bin"><div style="flex:1">${esc(k)}</div><b>${v}</b></div>`).join('')}</div>
  ${Object.keys(st).length?`<div class="sec">GEMELDETE PROBLEME</div><div class="bins">${Object.entries(st).map(([k,v])=>`<div class="bin"><div style="flex:1">${esc(STATE[k])}</div><b>${v}</b></div>`).join('')}</div>`:''}
  <div class="sec">VOR ORT GEPRÜFT</div><div class="bins"><div class="bin"><div style="flex:1">Bestätigt</div><b>${marks.filter(m=>m.data.kind==='bestaetigt').length} von ${N.bins}</b></div><div class="bin"><div style="flex:1">Gibt es nicht (aus der Tour raus)</div><b>${removedSet().size}</b></div>${marks.filter(m=>m.data.kind==='entfernt').map(m=>`<div class="bin gone"><div class="n" style="background:#9aa7a0">${esc(m.data.note.slice(4))}</div><div style="flex:1">${esc(m.data.street)}</div><button class="mk u" onclick="unmarkBin(${+m.data.note.slice(4)})">wiederherstellen</button></div>`).join('')}</div>
- <div class="sec">NEUE MELDUNGEN ${cloudOn?`· ${reports.filter(r=>r.synced).length} von ${reports.length} online gesichert`:''}</div><div class="bins">${reports.length?reports.slice().sort((a,b)=>b.createdAt>a.createdAt?1:-1).map(r=>`<div class="bin" data-r="${r.id}" style="cursor:pointer">${r.data.photo?`<img src="${r.data.photo}" alt="">`:'<div class="n new">+</div>'}<div><b>${esc(KIND[r.data.kind]||'Mülleimer')}</b><br><span class="hint">${esc(r.data.street||'')} · ${new Date(r.createdAt).toLocaleDateString('de-DE')}</span>${r.data.state&&r.data.state!=='ok'?`<br><small>${esc(STATE[r.data.state])}</small>`:''}</div></div>`).join(''):'<div class="hint">Noch keine. Über „Melden“ fehlende Mülleimer mit Foto eintragen.</div>'}</div>
+ <div class="sec">NEUE MELDUNGEN ${cloudOn?`· ${reports.filter(r=>r.synced).length} von ${reports.length} online gesichert`:''}</div><div class="bins">${reports.length?reports.slice().sort((a,b)=>b.createdAt>a.createdAt?1:-1).map(r=>`<div class="sw"><button class="swdel" data-del="R:${r.id}">Löschen</button><div class="bin" data-r="${r.id}" style="cursor:pointer">${r.data.photo?`<img src="${r.data.photo}" alt="">`:'<div class="n new">+</div>'}<div><b>${esc(KIND[r.data.kind]||'Mülleimer')}</b><br><span class="hint">${esc(r.data.street||'')} · ${new Date(r.createdAt).toLocaleDateString('de-DE')}</span>${r.data.state&&r.data.state!=='ok'?`<br><small>${esc(STATE[r.data.state])}</small>`:''}</div></div></div>`).join(''):'<div class="hint">Noch keine. Über „Melden“ fehlende Mülleimer mit Foto eintragen.</div>'}</div>
  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:6px 18px 18px"><button class="btn pri" id="share" style="grid-column:1/-1">Meldungen teilen (WhatsApp, E-Mail …)</button><button class="btn" id="report">Bericht drucken</button><button class="btn" id="csv">Liste als Excel</button><div class="sec" style="grid-column:1/-1;padding:10px 0 0">EINSTELLUNGEN</div><button class="btn" id="auto" style="grid-column:1/-1">${AUTO()?"Automatisch weiter: AN":"Automatisch weiter: AUS"}</button><button class="btn" id="reset" style="grid-column:1/-1">Tour zurücksetzen</button></div>
  <div class="sec">STADTPLAN MIT EINGEZEICHNETEN MÜLLEIMERN</div><div class="hint" style="padding:0 18px 8px">Foto vom Plan der Stadt hochladen, auf dem die Mülleimer eingezeichnet sind. Die Standorte werden dann übernommen.</div>
  ${marks.filter(m=>m.data.kind==='stadtplan').length?`<div class="plans">${marks.filter(m=>m.data.kind==='stadtplan').map(m=>`<a href="${m.data.photo}" target="_blank" rel="noopener"><img src="${m.data.photo}" alt="Stadtplan"></a>`).join('')}</div>`:''}
@@ -404,12 +408,28 @@ function wire(){
  const v=document.getElementById('view');
  {const bb=document.getElementById('best');if(bb)bb.onclick=()=>bestFromHere(false)}{const w=document.getElementById('way');if(w)w.ontoggle=()=>{wayOpen=w.open}}
  v.querySelectorAll('.steps li[data-k]').forEach(li=>li.onclick=()=>{const s=T[curIdx()].l.steps[+li.dataset.k];map.setView(s.loc,18)});
- v.querySelectorAll('.row').forEach(r=>r.onclick=()=>{S.curKey=keyOf(T[+r.dataset.k]);save();setTab('tour');render(true)});
- v.querySelectorAll('[data-r]').forEach(r=>r.onclick=()=>{const x=reports.find(y=>y.id===r.dataset.r);if(x)map.setView([x.data.lat,x.data.lon],18)});
+ wireSwipe(v);
+ v.querySelectorAll('.row').forEach(r=>r.onclick=()=>{if(swOpen(r))return;S.curKey=keyOf(T[+r.dataset.k]);save();setTab('tour');render(true)});
+ v.querySelectorAll('[data-r]').forEach(r=>r.onclick=()=>{if(swOpen(r))return;const x=reports.find(y=>y.id===r.dataset.r);if(x)map.setView([x.data.lat,x.data.lon],18)});
  const csv=document.getElementById('csv');if(csv)csv.onclick=exportCsv;const sh=document.getElementById('share');if(sh)sh.onclick=shareReports;const rp=document.getElementById('report');if(rp)rp.onclick=printReport;const bk=document.getElementById('bak');if(bk)bk.onclick=exportJson;const pb=document.getElementById('planb');if(pb){const pf=document.getElementById('planf');pb.onclick=()=>pf.click();pf.onchange=()=>{if(pf.files[0])uploadPlan(pf.files[0])}}const au=document.getElementById('auto');if(au)au.onclick=()=>{S.auto=!AUTO();save();render(false);toast(AUTO()?'Die App springt automatisch zum nächsten Halt, wenn du dort warst':'Automatisch weiter ist aus')};
  const rs=document.getElementById('reset');if(rs)rs.onclick=()=>{if(rs.dataset.arm){S={cur:0,done:[]};save();setTab('tour');render(true)}else{rs.dataset.arm=1;rs.textContent='Wirklich zurücksetzen?';setTimeout(()=>{rs.dataset.arm='';rs.textContent='Tour zurücksetzen'},4000)}};
  if(tab==='add')wireAdd();
 }
+const SWW=104;
+function swOpen(el){const sw=el.closest('.sw');if(sw&&sw.classList.contains('open')){swClose(sw);return true}if(el._moved){el._moved=false;return true}return false}
+function swClose(sw){sw.classList.remove('open');const f=sw.lastElementChild;f.style.transform=''}
+function wireSwipe(v){
+ v.querySelectorAll('.sw').forEach(sw=>{const f=sw.lastElementChild;let x0=0,y0=0,dx=0,on=false,dir=0,base=0;
+  f.addEventListener('pointerdown',e=>{x0=e.clientX;y0=e.clientY;dx=0;dir=0;on=true;base=sw.classList.contains('open')?-SWW:0;v.querySelectorAll('.sw.open').forEach(o=>{if(o!==sw)swClose(o)})});
+  f.addEventListener('pointermove',e=>{if(!on)return;const ddx=e.clientX-x0,ddy=e.clientY-y0;if(!dir){if(Math.abs(ddx)>8&&Math.abs(ddx)>Math.abs(ddy))dir=1;else if(Math.abs(ddy)>8){dir=2;on=false;return}else return;try{f.setPointerCapture(e.pointerId)}catch(_){}}
+   dx=Math.max(-SWW-30,Math.min(0,base+ddx));f.style.transition='none';f.style.transform=`translateX(${dx}px)`});
+  const end=()=>{if(!on)return;on=false;f.style.transition='';if(dir===1){f._moved=true;setTimeout(()=>f._moved=false,50);if(dx<-SWW/2){sw.classList.add('open');f.style.transform=`translateX(${-SWW}px)`}else swClose(sw)}};
+  f.addEventListener('pointerup',end);f.addEventListener('pointercancel',end)});
+ v.querySelectorAll('.swdel').forEach(b=>b.onclick=async e=>{e.stopPropagation();const [t,id]=b.dataset.del.split(/:(.*)/);
+  if(t==='R'){await delRepNow(id);return}
+  const st=T[+id];if(!st||!st.to.bins)return;const k=keyOf(st);const ci=curIdx();const wasCur=keyOf(T[ci])===k;const nk=wasCur?nextKeyOf(ci):null;
+  await Promise.all(liveBins(st.to).map(x=>markBin(x.nr,'entfernt',true)));if(wasCur&&nk){S.curKey=nk;save()}refreshTour();toast(st.to.street+' ist aus der Tour raus. Zurückholen geht in der Übersicht.')})}
+async function delRepNow(id){try{await col.remove(id)}catch(e){}await cloudDelete(id);const ci=curIdx();if(keyOf(T[ci])==='R'+id){const nk=nextKeyOf(ci);if(nk){S.curKey=nk;save()}}reports=reports.filter(r=>r.id!==id);if(dyn)dyn=dyn.filter(x=>keyOf(x)!=='R'+id);refreshTour();toast('Meldung gelöscht')}
 function setTab(t){tab=t;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));if(t==='add'&&!draft)draft={kind:'muell',state:'ok'}}
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{setTab(b.dataset.t);render(b.dataset.t==='tour');if(b.dataset.t==='add'&&!draft.lat)getPos(true);});
 function advance(k,nk,msg){clearTimeout(autoT);autoT=null;if(!S.done.includes(k))S.done.push(k);
