@@ -268,6 +268,25 @@ details.way summary span{margin-left:auto}
 .ftm{display:flex;gap:8px;justify-content:center;margin-top:14px}.ftm div{border:1px solid var(--line);border-radius:14px;padding:10px 12px;min-width:92px}.ftm b{display:block;font-size:19px;color:var(--brand2)}.ftm span{font-size:12px;color:var(--mut)}
 .nrec{display:inline-block;margin-top:12px;background:#fff3bf;color:#8a5a00;font-weight:800;border-radius:999px;padding:6px 14px;animation:pop2 .6s cubic-bezier(.2,1.6,.4,1)}@keyframes pop2{from{transform:scale(.3)}}
 .kp.tempo .best{background:linear-gradient(#fffbea,#fff3bf);border-color:#f5dc8a}.kp.tempo .best b{color:#8a5a00}
+.spl{position:fixed;inset:0;z-index:6000;background:radial-gradient(120% 80% at 50% 30%,#2bb673 0%,#16794a 55%,#0c4f30 100%);display:grid;place-items:center;color:#fff;text-align:center;transition:opacity .45s,transform .45s}
+.spl.out{opacity:0;transform:scale(1.08);pointer-events:none}.spl.gone{display:none}
+.splc{width:min(86vw,380px)}
+.spl .masc{width:190px;height:190px;padding:26px 28px 22px;background:linear-gradient(#fff,#e9f6ee);border-radius:46px;margin:0 auto;filter:drop-shadow(0 14px 22px rgba(0,0,0,.3));animation:drop .9s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes drop{0%{transform:translateY(-70vh) rotate(-12deg)}60%{transform:translateY(0) scale(1.08,.9)}80%{transform:scale(.96,1.05)}100%{transform:none}}
+.spl h1{font-size:38px;font-weight:850;letter-spacing:-.02em;margin:18px 0 0;animation:fup .6s .55s both}
+.spls{display:inline-block;margin-top:8px;font-weight:750;font-size:15px;letter-spacing:.08em;text-transform:uppercase;border:1.5px solid rgba(255,255,255,.6);border-radius:999px;padding:5px 14px;animation:fup .6s .75s both}
+.splh{font-size:19px;font-weight:700;margin-top:18px;min-height:24px;animation:fup .6s .95s both}
+@keyframes fup{from{opacity:0;transform:translateY(14px)}}
+.nmf{display:none;flex-direction:column;gap:10px;margin-top:22px;animation:fup .5s both}.spl.ask .nmf{display:flex}
+.nmf label{font-size:15px;font-weight:600;opacity:.95}
+.nmf input{font:inherit;font-size:20px;font-weight:650;text-align:center;border:0;border-radius:16px;padding:15px;color:var(--ink);outline:none;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+.nmf .btn{min-height:58px;font-size:18px;border-radius:16px}
+.lb{padding:0 14px 6px}.lbr{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;margin-bottom:7px;background:#fff}
+.lbr .pl{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:#eef3f0;color:var(--brand2);font-size:14px}
+.lbr.p1 .pl{background:linear-gradient(#ffe066,#f5b700);color:#5c4100}.lbr.p2 .pl{background:linear-gradient(#eceff1,#b0bec5);color:#37474f}.lbr.p3 .pl{background:linear-gradient(#ffcc9a,#d9822b);color:#5a2d00}
+.lbr .nm{flex:1;min-width:0;font-weight:700}.lbr .nm small{display:block;font-weight:500;color:var(--mut);font-size:12px}.lbr .tm{font-weight:800;color:var(--brand2);font-size:16px;text-align:right}.lbr .tm small{display:block;font-weight:500;color:var(--mut);font-size:11.5px}
+.lbr.mine{border-color:#f5dc8a;background:#fffbea}
+.lbe{padding:4px 18px 12px;color:var(--mut);font-size:13.5px}
 @media print{.nav,.actions,.loc{display:none}}
 </style></head><body>
 <div class="app" id="app">
@@ -293,6 +312,8 @@ details.way summary span{margin-left:auto}
  </div>
 </div>
 <div class="toast" id="toast"></div><div class="cheer" id="cheer"></div>
+<div class="spl" id="spl"><div class="splc"><div class="masc" id="splm"></div><h1>Mülleimertour</h1><div class="spls">Bad Köstritz</div><div class="splh" id="splh"></div>
+<form class="nmf" id="nmf"><label for="nmi">Wie heißt du? Dein Name kommt in die Bestenliste.</label><input id="nmi" maxlength="30" autocomplete="given-name" placeholder="Vorname" enterkeyhint="go"><button class="btn go" type="submit">Los geht's ▶</button></form></div></div>
 <div class="sheet" id="sheet"><div class="shin"><b>Tour und App</b>
 <button class="btn pri" id="rs1">↻ Route ab hier neu berechnen<small>Erledigte Halte bleiben erledigt</small></button>
 <button class="btn go" id="rs2">Ganz neue Tour ab hier<small>Alle Halte wieder offen, gemeldete Mülleimer bleiben</small></button>
@@ -303,7 +324,7 @@ details.way summary span{margin-left:auto}
 const N=window.APPDATA;const legs=N.legs;const nBase=legs.length-1;
 const KEY='bk-tour-v3';
 const ST={get(){try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}},set(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}}};
-const APPV='27.11. 22:15';
+const APPV='27.11. 22:40';
 function hardReload(){location.replace(location.pathname+'?v='+Date.now())}
 async function checkUpdate(){try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);
  if(m&&m[1]!==APPV){const n=+(sessionStorage.getItem('bkup')||0);if(n<2){sessionStorage.setItem('bkup',n+1);toast('Neue Version wird geladen …');setTimeout(hardReload,700)}}else sessionStorage.removeItem('bkup')}catch(e){}}
@@ -464,6 +485,8 @@ function infoView(){
  <div class="ht"><b><span class="cu" data-n="${dB}">${dB}</span> von ${tB}</b><span>Mülleimern geleert</span><em>${pc===100?'Alle satt. Starke Runde!':pc>=50?'Mehr als die Hälfte geschafft!':dB?'Läuft! Weiter so.':'Bereit für die Runde?'}</em></div></div>
  <div class="kp"><div><b class="cu" data-n="${ok}">${ok}</b><span>geprüft, ist da</span></div><div><b class="cu" data-n="${reports.length}">${reports.length}</b><span>neu gemeldet</span></div><div><b>${dyn?(dynKm/1000).toFixed(1).replace('.',','):String(N.km).replace('.',',')} km</b><span>Tour, ${dyn?Math.round(dynMin/60):N.minutes} min</span></div></div>
  <div class="sec">TEMPO</div><div class="kp tempo"><div><b>${S.fin?fdur(S.fin.dur):S.t0?fdur(Date.now()-S.t0):'–'}</b><span>${S.fin?'Zeit dieser Tour':'Zeit bisher'}</span></div><div><b>${pace()?fpace(pace()):'–'}</b><span>Ø pro Mülleimer</span></div><div class="${S.best?'best':''}"><b>${S.best?fdur(S.best.dur):'–'}</b><span>${S.best?'Bestzeit '+esc(S.best.date):'noch keine Bestzeit'}</span></div></div>
+ <div class="sec">BESTENLISTE · SCHNELLSTE GANZE RUNDE</div><div class="lb" id="lb">${lbHtml()}</div>
+ <div style="padding:0 14px 8px"><button class="btn" id="nmb" style="width:100%">${myName?'Du bist '+esc(myName)+' · Name ändern':'Namen eintragen'}</button></div>
  <div class="sec">MÜLLEIMER JE ORTSTEIL</div><div class="bins">${Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="bin"><div style="flex:1">${esc(k)}</div><b>${v}</b></div>`).join('')}</div>
  ${Object.keys(st).length?`<div class="sec">GEMELDETE PROBLEME</div><div class="bins">${Object.entries(st).map(([k,v])=>`<div class="bin"><div style="flex:1">${esc(STATE[k])}</div><b>${v}</b></div>`).join('')}</div>`:''}
  <div class="sec">VOR ORT GEPRÜFT</div><div class="bins"><div class="bin"><div style="flex:1">Bestätigt</div><b>${marks.filter(m=>m.data.kind==='bestaetigt').length} von ${N.bins}</b></div><div class="bin"><div style="flex:1">Gibt es nicht (aus der Tour raus)</div><b>${removedSet().size}</b></div>${marks.filter(m=>m.data.kind==='entfernt').map(m=>`<div class="bin gone"><div class="n" style="background:#9aa7a0">${esc(m.data.note.slice(4))}</div><div style="flex:1">${esc(m.data.street)}</div><button class="mk u" onclick="unmarkBin(${+m.data.note.slice(4)})">wiederherstellen</button></div>`).join('')}</div>
@@ -505,6 +528,7 @@ function wire(){
  v.querySelectorAll('.row').forEach(r=>r.onclick=()=>{if(swOpen(r))return;S.curKey=keyOf(T[+r.dataset.k]);save();setTab('tour');render(true)});
  v.querySelectorAll('[data-r]').forEach(r=>r.onclick=()=>{if(swOpen(r))return;const x=reports.find(y=>y.id===r.dataset.r);if(x)map.setView([x.data.lat,x.data.lon],18)});
  const csv=document.getElementById('csv');if(csv)csv.onclick=exportCsv;const sh=document.getElementById('share');if(sh)sh.onclick=shareReports;const rp=document.getElementById('report');if(rp)rp.onclick=printReport;const bk=document.getElementById('bak');if(bk)bk.onclick=exportJson;const pb=document.getElementById('planb');if(pb){const pf=document.getElementById('planf');pb.onclick=()=>pf.click();pf.onchange=()=>{if(pf.files[0])uploadPlan(pf.files[0])}}const au=document.getElementById('auto');if(au)au.onclick=()=>{S.auto=!AUTO();save();render(false);toast(AUTO()?'Die App springt automatisch zum nächsten Halt, wenn du dort warst':'Automatisch weiter ist aus')};
+ const nb=document.getElementById('nmb');if(nb)nb.onclick=()=>splash(true);if(tab==='info')lbFetch();
  const rs=document.getElementById('reset');if(rs)rs.onclick=()=>{if(rs.dataset.arm){restartTour(true)}else{rs.dataset.arm=1;rs.textContent='Wirklich zurücksetzen?';setTimeout(()=>{rs.dataset.arm='';rs.textContent='Tour zurücksetzen'},4000)}};
  if(tab==='add')wireAdd();
 }
@@ -539,8 +563,9 @@ function advance(k,nk,msg){clearTimeout(autoT);autoT=null;const st=T.find(x=>key
  if(nk&&left){S.curKey=nk;save();T=dyn?dyn.filter(x=>x.kind!=='leg'||x.to.end||liveBins(x.to).length||keyOf(x)===nk):tourStops();if(dyn)dyn=T;render(tab==='tour');const nt=T[curIdx()].to;toast((msg?msg+' ':'')+'Weiter zu '+nt.street);return}
  if(nk&&!left&&nk==='END'){S.curKey=nk}
  // tour finished
- let tl='',rec=false;if(S.t0&&!S.fin){const dur=Date.now()-S.t0,p=pace();const ok=dur>10*60000;rec=ok&&(!S.best||dur<S.best.dur);if(rec)S.best={dur,date:new Date().toLocaleDateString('de-DE')};if(ok&&p&&(!S.bestPace||p<S.bestPace))S.bestPace=p;S.fin={dur,p};}
- if(S.fin)tl=`<div class="ftm"><div><b>${fdur(S.fin.dur)}</b><span>Zeit</span></div>${S.fin.p?`<div><b>${fpace(S.fin.p)}</b><span>Ø pro Mülleimer</span></div>`:''}${S.best?`<div><b>${fdur(S.best.dur)}</b><span>Bestzeit</span></div>`:''}</div>${rec?'<div class="nrec">Neue Bestzeit!</div>':''}`;
+ let tl='',rec=false;if(S.t0&&!S.fin){const dur=Date.now()-S.t0,p=pace();const ok=dur>10*60000;rec=ok&&(!S.best||dur<S.best.dur);if(rec)S.best={dur,date:new Date().toLocaleDateString('de-DE')};if(ok&&p&&(!S.bestPace||p<S.bestPace))S.bestPace=p;S.fin={dur,p};
+  if(ok&&myName){const row={client_id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),name:myName,dur_s:Math.round(dur/1000),pace_s:p?Math.max(1,Math.round(p/1000)):null,bins:doneBins()};lbSubmit(row).then(()=>{const e=document.getElementById('frank');if(e&&LB){const best={};LB.forEach(r=>{const k=r.name.toLowerCase();if(!best[k])best[k]=r});const arr=Object.values(best);const i=arr.findIndex(r=>r.name.toLowerCase()===myName.toLowerCase());if(i>=0)e.textContent='Platz '+(i+1)+' von '+arr.length+' in der Bestenliste'}})}}
+ if(S.fin)tl=`<div class="ftm"><div><b>${fdur(S.fin.dur)}</b><span>Zeit</span></div>${S.fin.p?`<div><b>${fpace(S.fin.p)}</b><span>Ø pro Mülleimer</span></div>`:''}${S.best?`<div><b>${fdur(S.best.dur)}</b><span>Bestzeit</span></div>`:''}</div>${rec?'<div class="nrec">Neue Bestzeit!</div>':''}<div class="hint" id="frank" style="margin-top:10px;font-weight:700;color:var(--brand2)">${S.fin.dur>10*60000?'':'Für die Bestenliste zählen Runden ab 10 Minuten.'}</div>`;
  save();setTab('tour');document.getElementById('view').innerHTML=`<div class="fin"><div class="masc party" id="masc2">${document.querySelector('#masc .msv').outerHTML}</div><h2>Tour geschafft</h2><p>${binsTotal()} Mülleimer geleert. Alle satt.</p>${tl}<button class="btn pri" style="margin-top:16px" onclick="document.getElementById('rst').click()">↻ Neue Tour</button></div>`;mascot('party');document.getElementById('actions').style.display='none'}
 function nextKeyOf(ci){return ci<T.length-1?keyOf(T[ci+1]):null}
 document.getElementById('go').onclick=async()=>{
@@ -688,6 +713,27 @@ async function cloudFetch(){if(!cloudOn)return[];try{const r=await fetch(`${SUPA
 async function cloudDelete(id){if(!cloudOn)return;try{await fetch(`${SUPA_URL}/rest/v1/meldungen?client_id=eq.${encodeURIComponent(id)}`,{method:'PATCH',headers:{...H,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({deleted:true})})}catch(e){}}
 window.addEventListener('online',()=>cloudSyncPending());
 
+
+/* ---------- Name, Startbild, Bestenliste ---------- */
+const NK='bk-name';let myName=(()=>{try{return localStorage.getItem(NK)||''}catch(e){return ''}})();
+function setName(n){myName=n.trim().slice(0,30);try{localStorage.setItem(NK,myName)}catch(e){}}
+function splash(askOnly){const sp=document.getElementById('spl');const src=document.querySelector('#masc .msv');document.getElementById('splm').innerHTML=src?src.outerHTML:'';
+ sp.classList.remove('out','gone','ask');const need=!myName||askOnly;document.getElementById('splh').textContent=need?'':'Hallo '+myName+'!';
+ const close=()=>{sp.classList.add('out');setTimeout(()=>sp.classList.add('gone'),460)};
+ setTimeout(()=>{const m=document.getElementById('splm');m.classList.add('eat');setTimeout(()=>m.classList.remove('eat'),1100)},950);
+ if(need){setTimeout(()=>{sp.classList.add('ask');const i=document.getElementById('nmi');i.value=myName;i.focus()},askOnly?200:1500)}
+ else{const t=setTimeout(close,2300);sp.onclick=()=>{clearTimeout(t);close()}}
+ document.getElementById('nmf').onsubmit=e=>{e.preventDefault();const v=document.getElementById('nmi').value.trim();if(!v){document.getElementById('nmi').focus();return}setName(v);sp.onclick=null;document.getElementById('splh').textContent='Hallo '+myName+'!';sp.classList.remove('ask');setTimeout(close,900);render(false)}}
+let LB=null,lbAt=0;
+async function lbFetch(force){if(!cloudOn)return;if(!force&&LB&&Date.now()-lbAt<30000)return;try{const r=await fetch(`${SUPA_URL}/rest/v1/bestenliste?select=client_id,name,dur_s,pace_s,bins,created_at&order=dur_s.asc&limit=50`,{headers:H});if(r.ok){LB=await r.json();lbAt=Date.now();const e=document.getElementById('lb');if(e)e.innerHTML=lbHtml()}}catch(e){}}
+function lbHtml(){if(!LB)return '<div class="lbe">Lädt …</div>';if(!LB.length)return '<div class="lbe">Noch leer. Wer die erste ganze Runde schafft, steht hier ganz oben.</div>';
+ const best={};LB.forEach(r=>{const k=r.name.toLowerCase();if(!best[k])best[k]=r});const rows=Object.values(best).slice(0,10);
+ return rows.map((r,i)=>`<div class="lbr p${i+1} ${myName&&r.name.toLowerCase()===myName.toLowerCase()?'mine':''}"><div class="pl">${i+1}</div><div class="nm">${esc(r.name)}<small>${r.bins} Mülleimer · ${new Date(r.created_at).toLocaleDateString('de-DE')}</small></div><div class="tm">${fdur(r.dur_s*1000)}${r.pace_s?`<small>Ø ${fpace(r.pace_s*1000)}</small>`:''}</div></div>`).join('')}
+const LBP='bk-lb-pending';
+async function lbSubmit(row){let pend=[];try{pend=JSON.parse(localStorage.getItem(LBP)||'[]')}catch(e){}if(row)pend.push(row);const left=[];
+ for(const r of pend){try{const x=await fetch(`${SUPA_URL}/rest/v1/bestenliste?on_conflict=client_id`,{method:'POST',headers:{...H,'Content-Type':'application/json',Prefer:'resolution=ignore-duplicates,return=minimal'},body:JSON.stringify(r)});if(!x.ok&&x.status!==409)left.push(r)}catch(e){left.push(r)}}
+ try{localStorage.setItem(LBP,JSON.stringify(left))}catch(e){}await lbFetch(true);return !left.length}
+window.addEventListener('online',()=>lbSubmit());
 /* ---------- beste Route ab Standort ---------- */
 let dyn=null,dynKm=0,dynMin=0,autoTried=false,busy=false;
 const HALTS=legs.filter(l=>!l.to.end).map(l=>l.to);
@@ -768,5 +814,5 @@ document.getElementById('appv').textContent='Version '+APPV;
 document.getElementById('rs1').onclick=()=>restartTour(false);document.getElementById('rs2').onclick=()=>restartTour(true);
 if(NEWTOUR)setTimeout(()=>toast('Neue Tour gestartet ✓ Route ab deinem Standort'),1800);
 document.getElementById('masc').onclick=()=>mascot(['eat','no','party'][Math.floor(Math.random()*3)]);
-render(true);loadReports(true);setTimeout(()=>startWatch(),800);
+render(true);loadReports(true);splash(false);setTimeout(()=>startWatch(),800);
 </script></body></html>
