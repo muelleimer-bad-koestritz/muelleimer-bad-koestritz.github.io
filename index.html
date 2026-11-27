@@ -64,6 +64,7 @@ html,body{margin:0;height:100%;font:15px/1.4 -apple-system,BlinkMacSystemFont,"S
 .btn.go{background:var(--acc);border-color:var(--acc);color:#fff;font-size:16px}
 .btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}
 .btn.newc{background:var(--new);border-color:var(--new);color:#fff}
+.gml{grid-column:1/-1;display:flex;gap:6px;align-items:center;justify-content:center;font-size:12.5px;color:var(--mut);flex-wrap:wrap}.gml a{color:var(--brand2);font-weight:650;text-decoration:none;border:1px solid #cfe1d7;border-radius:999px;padding:4px 10px;background:#f6faf8}
 .gmrow{grid-column:1/-1;display:grid;grid-template-columns:1fr 1.6fr;gap:8px}.gmrow .hint2{grid-column:1/-1}.btn.gm{font-size:13px;padding:9px 8px;color:var(--brand2);border-color:#cfe1d7;font-size:14px;text-align:center;text-decoration:none;padding:10px}
 .btn:disabled{opacity:.45}
 .list .row{display:flex;gap:12px;align-items:center;padding:10px 18px;border-bottom:1px solid #f0f3f1;cursor:pointer}
@@ -108,14 +109,24 @@ html,body{margin:0;height:100%;font:15px/1.4 -apple-system,BlinkMacSystemFont,"S
 .leaflet-popup-content{margin:10px 12px;font-size:13.5px}.leaflet-popup-content img{width:220px;max-width:100%;border-radius:8px;display:block;margin:6px 0}
 .legend{background:#fff;padding:8px 10px;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.2);font-size:12px;line-height:1.8}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.mks{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;align-items:center}
+.mk{font:inherit;font-size:12.5px;font-weight:650;border:1px solid #cfe1d7;background:#f1f7f4;color:#0f5c37;border-radius:999px;padding:6px 11px;cursor:pointer}
+.mk.x{border-color:#f3c9b5;background:#fff4ee;color:#b4470a}.mk.u{background:none;border:0;color:#66756d;padding:4px 6px;text-decoration:underline}
+.mkb{font-size:12.5px;font-weight:700;color:#0f5c37}.mkb.x{color:#b4470a}
+.bin.gone{opacity:.6}.bin.gone > div:nth-child(2) > :first-child{text-decoration:line-through}
+.plans{display:flex;gap:8px;flex-wrap:wrap;padding:0 18px 10px}.plans a img{width:86px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.next .nd{display:block;font-size:22px;font-weight:800;color:var(--ink);line-height:1.1;margin-bottom:2px}
+.next{position:sticky;top:0;z-index:5}
+.steps li.now{background:#eef7f1}.steps li.now .tx{font-weight:700}.steps li.past{opacity:.45}
+.mnv{width:30px;height:30px;border-radius:50%;background:#14201b;border:2.5px solid #fff;display:grid;place-items:center;box-shadow:0 1px 5px rgba(0,0,0,.4)}.mnv svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .fin{padding:40px 24px;text-align:center}
 .mob{display:none}
 
 .mapbig{display:none;position:absolute;left:12px;top:12px;z-index:1000;border:0;background:#fff;border-radius:12px;width:42px;height:42px;font:700 18px sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.25);color:var(--ink)}
-.bestl{display:block;margin-top:10px;border:0;background:none;padding:0;font:inherit;font-size:13.5px;font-weight:650;color:var(--blue);cursor:pointer}
+.bestl{display:block;margin-top:8px;border:0;background:none;padding:0;font:inherit;font-size:13.5px;font-weight:650;color:var(--blue);cursor:pointer}
 .top h1,.top .meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:820px){
- .app{grid-template-rows:46% 1fr;grid-template-columns:minmax(0,1fr)}
+ .app{grid-template-rows:52% 1fr;grid-template-columns:minmax(0,1fr)}
  .panel,.mapwrap{min-width:0}
  html,body{overflow-x:hidden}
  .mapbig{display:block}
@@ -130,7 +141,7 @@ html,body{margin:0;height:100%;font:15px/1.4 -apple-system,BlinkMacSystemFont,"S
  .bins{padding:0 14px 10px}.bin{font-size:13px;padding:7px 9px}
  .actions{grid-template-columns:46px 1fr;gap:7px;padding:8px 12px}
  .actions .btn{padding:11px 10px;border-radius:12px}.btn.go{font-size:15px}
- .gmrow{gap:7px}.btn.gm{font-size:12.5px;padding:9px 6px}
+ .gml{font-size:12px}.gml a{padding:3px 9px}
  .nav button{padding:6px 0 7px;font-size:10.5px;gap:2px}.nav button svg{width:20px;height:20px}
  .nav button.cam span.c{width:40px;height:40px;margin-top:-16px}
  .list .row{padding:9px 14px}.og{padding:10px 14px 5px}
@@ -141,7 +152,7 @@ html,body{margin:0;height:100%;font:15px/1.4 -apple-system,BlinkMacSystemFont,"S
 }
 @media (max-width:380px){.street{font-size:18px}.btn.gm{font-size:11.5px}.nav button{font-size:10px}}
 @media (max-width:820px){
- .app{grid-template-columns:1fr;grid-template-rows:40% 1fr}
+ .app{grid-template-columns:1fr;grid-template-rows:52% 1fr}
  .app.mapfull{grid-template-rows:1fr auto}
  .app.mapfull .view,.app.mapfull .actions,.app.mapfull .top{display:none}
  .mapwrap{order:-1}.panel{border-right:0;border-top:1px solid var(--line)}
@@ -157,7 +168,7 @@ html,body{margin:0;height:100%;font:15px/1.4 -apple-system,BlinkMacSystemFont,"S
   <div class="actions" id="actions">
    <button class="btn" id="back" aria-label="Zurück">◀</button>
    <button class="btn go" id="go">Geleert, weiter ▶</button>
-   <div class="gmrow"><a class="btn gm" id="gm" target="_blank" rel="noopener">Nur dieser Halt</a><a class="btn gm" id="gm9" target="_blank" rel="noopener" style="background:#16794a;color:#fff;border-color:#16794a">Nächste Halte am Stück</a></div>
+   <div class="gml"><span>Google Maps:</span><a id="gm" target="_blank" rel="noopener">dieser Halt</a><a id="gm9" target="_blank" rel="noopener">nächste Halte</a></div>
   </div>
   <div class="nav" id="nav">
    <button data-t="tour" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l18-8-8 18-2-8z"/></svg>Tour</button>
@@ -183,7 +194,12 @@ const col=(()=>{let dbp=null;const db=()=>dbp||(dbp=new Promise((res,rej)=>{cons
  return{async page(){const all=await tx('readonly',st=>st.getAll());return{records:all||[],next:null}},
   async add(data){const now=new Date().toISOString();const rec={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),data,author:{id:'me',name:'dieses Handy'},createdAt:now,updatedAt:now};await tx('readwrite',st=>st.put(rec));return rec},
   async put(rec){await tx('readwrite',st=>st.put(rec))},async remove(id){await tx('readwrite',st=>st.delete(id))},subscribe(){return()=>{}}}})();
-let reports=[];
+let reports=[],marks=[];
+const isMark=r=>['entfernt','bestaetigt','stadtplan'].includes(r.data.kind);
+function splitRecs(a){marks=a.filter(isMark);reports=a.filter(r=>!isMark(r))}
+const removedSet=()=>new Set(marks.filter(m=>m.data.kind==='entfernt').map(m=>m.data.note));
+const markOf=nr=>marks.find(m=>m.data.note==='bin:'+nr&&m.data.kind!=='stadtplan');
+const liveBins=to=>(to.bins||[]).filter(b=>!removedSet().has('bin:'+b.nr));
 const I={left:'<path d="M9 6 4 11l5 5"/><path d="M4 11h9a6 6 0 0 1 6 6v3"/>',right:'<path d="m15 6 5 5-5 5"/><path d="M20 11h-9a6 6 0 0 0-6 6v3"/>',
 'slight left':'<path d="M7 4H4v3"/><path d="M4 4l8 8v8"/>','slight right':'<path d="M17 4h3v3"/><path d="M20 4l-8 8v8"/>',
 'sharp left':'<path d="M8 15H4v-4"/><path d="M4 15 15 4v16"/>','sharp right':'<path d="M16 15h4v-4"/><path d="M20 15 9 4v16"/>',
@@ -223,7 +239,7 @@ function tourStops(){
  const extra=reports.filter(r=>r.data.kind!=='container'&&r.data.state!=='fehlt').map(r=>{
   let best=0,bc=1e12;for(let k=0;k<pts.length-1;k++){const a=pts[k],b=pts[k+1];const c=dist(a.lat,a.lon,r.data.lat,r.data.lon)+dist(r.data.lat,r.data.lon,b.lat,b.lon)-dist(a.lat,a.lon,b.lat,b.lon);if(c<bc){bc=c;best=k}}
   return {after:best,r}});
- const res=[];legs.forEach((l,k)=>{extra.filter(e=>e.after===k).forEach(e=>res.push({kind:'rep',r:e.r,to:{n:'+',street:e.r.data.street||'Neu gemeldet',ortsteil:e.r.data.ortsteil||'',lat:e.r.data.lat,lon:e.r.data.lon}}));res.push({kind:'leg',i:k,l,to:l.to})});
+ const res=[];legs.forEach((l,k)=>{if(!l.to.end&&!liveBins(l.to).length)return;extra.filter(e=>e.after===k).forEach(e=>res.push({kind:'rep',r:e.r,to:{n:'+',street:e.r.data.street||'Neu gemeldet',ortsteil:e.r.data.ortsteil||'',lat:e.r.data.lat,lon:e.r.data.lon}}));res.push({kind:'leg',i:k,l,to:l.to})});
  return res;
 }
 let T=tourStops();
@@ -255,7 +271,7 @@ function canEdit(r){return true}
 let _delArm=null;window.delRep=async id=>{if(_delArm!==id){_delArm=id;toast('Zum Löschen nochmal tippen');setTimeout(()=>_delArm=null,4000);return}try{await col.remove(id);await cloudDelete(id);reports=reports.filter(r=>r.id!==id);refreshTour();toast('Gelöscht')}catch(e){toast('Löschen ging nicht: '+(e.code||e.message))}};
 
 /* ---------- views ---------- */
-function binsTotal(){return N.bins+reports.filter(r=>r.data.kind!=='container'&&r.data.state!=='fehlt').length}
+function binsTotal(){return N.bins-removedSet().size+reports.filter(r=>r.data.kind!=='container'&&r.data.state!=='fehlt').length}
 function tourView(){
  const ci=curIdx(),s=T[ci],t=s.to;const nHalts=T.filter(x=>!(x.kind==='leg'&&x.to.end)).length;
  const pos=T.slice(0,ci+1).filter(x=>!(x.kind==='leg'&&x.to.end)).length;
@@ -264,15 +280,17 @@ function tourView(){
   <div class="pills"><span class="pill new">${esc(KIND[d.kind]||'Mülleimer')}</span>${d.state&&d.state!=='ok'?`<span class="pill warn">${esc(STATE[d.state])}</span>`:''}</div></div>
   <div class="next"><div class="arrow" style="background:var(--new)">${svg('cam')}</div><div><b>${s.l&&s.l.steps[1]?esc(s.l.steps[1].t):'Diesen Punkt hat jemand nachgetragen'}</b><span>${s.l?'nach '+fm(s.l.steps[0].d)+' · nachgetragener Mülleimer':'Für den Weg dahin Google Maps nutzen'}</span></div></div>
   ${d.photo?`<div style="padding:12px 18px"><img src="${d.photo}" style="width:100%;border-radius:12px" alt=""></div>`:''}${d.note?`<div class="sec">NOTIZ</div><div style="padding:0 18px 14px">${esc(d.note)}</div>`:''}<div style="padding:6px 18px 18px" class="hint">Gemeldet von ${esc(s.r.author&&s.r.author.name||'Gast')} am ${new Date(s.r.createdAt).toLocaleDateString('de-DE')}${canEdit(s.r)?` · <a href="#" onclick="delRep('${s.r.id}');return false" style="color:#d9480f">Meldung löschen</a>`:''}</div>`}
- const l=s.l;const nxt=l.steps[1]||l.steps[0];
+ const l=s.l;syncSi();const nxt=l.steps[si+1]||l.steps[l.steps.length-1];
  const w=t.walk>40?`<span class="pill warn">ca. ${t.walk} m zu Fuß</span>`:'';
  let h=`<div class="stop"><div class="eyebrow">${t.end?'LETZTE FAHRT':`HALT ${pos} VON ${nHalts}`} · ${fm(l.dist)} · ${fmin(l.dur)}</div>
  <div class="street">${esc(t.street)}</div><div class="ort">${esc(t.ortsteil)}</div><div class="gps" id="gps"></div>
- <div class="pills">${t.end?'':`<span class="pill">${t.bins.length} Mülleimer</span>`}${w}</div><button class="bestl" id="best">◎ Route ab meinem Standort neu berechnen</button></div>`;
- if(nxt)h+=`<div class="next"><div class="arrow">${svg(nxt.i)}</div><div><b>${esc(nxt.t)}</b><span>nach ${fm(l.steps[0].d)}</span></div></div>`;
- h+=`<div class="sec">SO FÄHRST DU</div><ul class="steps">`+l.steps.map((s,k)=>`<li data-k="${k}"><div class="ic">${svg(s.i)}</div><div class="tx">${esc(s.t)}</div><div class="d">${s.d?fm(s.d):''}</div></li>`).join('')+
+ <div class="pills">${t.end?'':`<span class="pill">${liveBins(t).length} Mülleimer</span>`}${w}</div><button class="bestl" id="best">◎ Route ab meinem Standort neu berechnen</button></div>`;
+ if(nxt)h=`<div class="next" id="nextc"><div class="arrow">${svg(si+1>=l.steps.length?'bin':nxt.i)}</div><div style="min-width:0"><span class="nd" id="nd">${si+1>=l.steps.length?'gleich da':'in '+fm(l.steps[si].d)}</span><b>${si+1>=l.steps.length?'Anhalten: '+esc(t.street):esc(nxt.t)}</b>${l.steps[si+2]?`<span>danach: ${esc(l.steps[si+2].t)}</span>`:''}</div></div>`+h;
+ h+=`<div class="sec">SO FÄHRST DU</div><ul class="steps">`+l.steps.map((s,k)=>`<li data-k="${k}" class="${k===si+1?'now':k<=si?'past':''}"><div class="ic">${svg(s.i)}</div><div class="tx">${esc(s.t)}</div><div class="d">${s.d?fm(s.d):''}</div></li>`).join('')+
  `<li><div class="ic">${svg(t.end?'flag':'bin')}</div><div class="tx"><b>${t.end?'Tour geschafft':'Anhalten: '+esc(t.street)}</b></div></li></ul>`;
- if(!t.end)h+=`<div class="sec">HIER LEEREN</div><div class="bins">`+t.bins.map(b=>`<div class="bin"><div class="n">${b.nr}</div><div>${esc(TL[b.type]||b.label)}${b.note&&!/^zuletzt/.test(b.note)?`<br><small>${esc(b.note)}</small>`:''}</div>${b.link?`<a href="${esc(b.link)}" target="_blank" rel="noopener">${b.type.startsWith('foto')?'Foto':'Karte'}</a>`:''}</div>`).join('')+'</div>';
+ if(!t.end)h+=`<div class="sec">HIER LEEREN · BITTE PRÜFEN</div><div class="bins">`+t.bins.map(b=>{const mk=markOf(b.nr);const gone=mk&&mk.data.kind==='entfernt',ok=mk&&mk.data.kind==='bestaetigt';
+  return `<div class="bin ${gone?'gone':''}"><div class="n" style="${gone?'background:#9aa7a0':''}">${b.nr}</div><div style="flex:1;min-width:0">${esc(TL[b.type]||b.label)}${b.note&&!/^zuletzt/.test(b.note)?`<br><small>${esc(b.note)}</small>`:''}${b.link?` · <a href="${esc(b.link)}" target="_blank" rel="noopener" style="margin:0">${b.type.startsWith('foto')?'Foto':'Karte'}</a>`:''}
+  <div class="mks">${mk?`<span class="mkb ${gone?'x':''}">${gone?'✕ gibt es nicht':'✓ bestätigt'}</span><button class="mk u" onclick="unmarkBin(${b.nr})">rückgängig</button>`:`<button class="mk" onclick="markBin(${b.nr},'bestaetigt')">✓ ist da</button><button class="mk x" onclick="markBin(${b.nr},'entfernt')">✕ gibt es nicht</button>`}</div></div></div>`}).join('')+'</div>';
  return h;
 }
 function listView(){
@@ -303,8 +321,12 @@ function infoView(){
  return `<div class="kp"><div><b>${binsTotal()}</b><span>Mülleimer</span></div><div><b>${reports.length}</b><span>neu gemeldet</span></div><div><b>${String(N.km).replace('.',',')} km</b><span>Tour, ca. ${N.minutes} min</span></div></div>
  <div class="sec">MÜLLEIMER JE ORTSTEIL</div><div class="bins">${Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="bin"><div style="flex:1">${esc(k)}</div><b>${v}</b></div>`).join('')}</div>
  ${Object.keys(st).length?`<div class="sec">GEMELDETE PROBLEME</div><div class="bins">${Object.entries(st).map(([k,v])=>`<div class="bin"><div style="flex:1">${esc(STATE[k])}</div><b>${v}</b></div>`).join('')}</div>`:''}
+ <div class="sec">VOR ORT GEPRÜFT</div><div class="bins"><div class="bin"><div style="flex:1">Bestätigt</div><b>${marks.filter(m=>m.data.kind==='bestaetigt').length} von ${N.bins}</b></div><div class="bin"><div style="flex:1">Gibt es nicht (aus der Tour raus)</div><b>${removedSet().size}</b></div>${marks.filter(m=>m.data.kind==='entfernt').map(m=>`<div class="bin gone"><div class="n" style="background:#9aa7a0">${esc(m.data.note.slice(4))}</div><div style="flex:1">${esc(m.data.street)}</div><button class="mk u" onclick="unmarkBin(${+m.data.note.slice(4)})">wiederherstellen</button></div>`).join('')}</div>
  <div class="sec">NEUE MELDUNGEN ${cloudOn?`· ${reports.filter(r=>r.synced).length} von ${reports.length} online gesichert`:''}</div><div class="bins">${reports.length?reports.slice().sort((a,b)=>b.createdAt>a.createdAt?1:-1).map(r=>`<div class="bin" data-r="${r.id}" style="cursor:pointer">${r.data.photo?`<img src="${r.data.photo}" alt="">`:'<div class="n new">+</div>'}<div><b>${esc(KIND[r.data.kind]||'Mülleimer')}</b><br><span class="hint">${esc(r.data.street||'')} · ${new Date(r.createdAt).toLocaleDateString('de-DE')}</span>${r.data.state&&r.data.state!=='ok'?`<br><small>${esc(STATE[r.data.state])}</small>`:''}</div></div>`).join(''):'<div class="hint">Noch keine. Über „Melden“ fehlende Mülleimer mit Foto eintragen.</div>'}</div>
- <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:6px 18px 18px"><button class="btn pri" id="share" style="grid-column:1/-1">Meldungen teilen (WhatsApp, E-Mail …)</button><button class="btn" id="report">Bericht drucken</button><button class="btn" id="csv">Liste als Excel</button><button class="btn" id="auto" style="grid-column:1/-1">${AUTO()?"Automatisch weiter: AN":"Automatisch weiter: AUS"}</button><button class="btn" id="reset" style="grid-column:1/-1">Tour zurücksetzen</button></div>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:6px 18px 18px"><button class="btn pri" id="share" style="grid-column:1/-1">Meldungen teilen (WhatsApp, E-Mail …)</button><button class="btn" id="report">Bericht drucken</button><button class="btn" id="csv">Liste als Excel</button><div class="sec" style="grid-column:1/-1;padding:10px 0 0">EINSTELLUNGEN</div><button class="btn" id="auto" style="grid-column:1/-1">${AUTO()?"Automatisch weiter: AN":"Automatisch weiter: AUS"}</button><button class="btn" id="reset" style="grid-column:1/-1">Tour zurücksetzen</button></div>
+ <div class="sec">STADTPLAN MIT EINGEZEICHNETEN MÜLLEIMERN</div><div class="hint" style="padding:0 18px 8px">Foto vom Plan der Stadt hochladen, auf dem die Mülleimer eingezeichnet sind. Die Standorte werden dann übernommen.</div>
+ ${marks.filter(m=>m.data.kind==='stadtplan').length?`<div class="plans">${marks.filter(m=>m.data.kind==='stadtplan').map(m=>`<a href="${m.data.photo}" target="_blank" rel="noopener"><img src="${m.data.photo}" alt="Stadtplan"></a>`).join('')}</div>`:''}
+ <div style="padding:0 18px 14px"><button class="btn" id="planb" style="width:100%">📷 Foto vom Stadtplan hochladen</button><input type="file" id="planf" accept="image/*" style="display:none"></div>
  <div class="hint" style="padding:0 18px 20px">Datenstand ${esc(N.stand)}. Grundlage: OpenStreetMap und Straßenfotos (Mapillary), private Tonnen aussortiert. Meldungen werden automatisch online gesichert und sind auf jedem Handy mit dieser App sichtbar.</div>`;
 }
 
@@ -323,10 +345,10 @@ var render=function(fit){
  const ci=curIdx(),t=T[ci].to;
  document.getElementById('gm').href=`https://www.google.com/maps/dir/?api=1&destination=${t.lat},${t.lon}&travelmode=driving`;
  {const nx=T.slice(ci).filter(x=>!(x.kind==='leg'&&x.to.end)).slice(0,10);if(!nx.length)nx.push(T[T.length-1]);const dst=nx[nx.length-1].to;const wp=nx.slice(0,-1).map(x=>x.to.lat.toFixed(6)+','+x.to.lon.toFixed(6)).join('|');
-  const a=document.getElementById('gm9');a.href=`https://www.google.com/maps/dir/?api=1&destination=${dst.lat.toFixed(6)},${dst.lon.toFixed(6)}${wp?'&waypoints='+encodeURIComponent(wp):''}&travelmode=driving`;a.textContent=nx.length>1?`Halte ${ci+1} bis ${ci+nx.length} in Google Maps`:'Letzter Halt in Google Maps';a.style.display=t.end?'none':''}
+  const a=document.getElementById('gm9');a.href=`https://www.google.com/maps/dir/?api=1&destination=${dst.lat.toFixed(6)},${dst.lon.toFixed(6)}${wp?'&waypoints='+encodeURIComponent(wp):''}&travelmode=driving`;a.textContent=nx.length>1?`Halte ${ci+1} bis ${ci+nx.length}`:'letzter Halt';a.style.display=t.end?'none':''}
  document.getElementById('go').textContent=t.end?'Tour beenden ✓':'Geleert, weiter ▶';
  document.getElementById('back').disabled=ci===0;
- wire();drawMap(fit&&tab==='tour');upd();
+ wire();drawMap(fit&&tab==='tour');drawMnv();upd();
 };
 function wire(){
  const v=document.getElementById('view');
@@ -334,7 +356,7 @@ function wire(){
  v.querySelectorAll('.steps li[data-k]').forEach(li=>li.onclick=()=>{const s=T[curIdx()].l.steps[+li.dataset.k];map.setView(s.loc,18)});
  v.querySelectorAll('.row').forEach(r=>r.onclick=()=>{S.curKey=keyOf(T[+r.dataset.k]);save();setTab('tour');render(true)});
  v.querySelectorAll('[data-r]').forEach(r=>r.onclick=()=>{const x=reports.find(y=>y.id===r.dataset.r);if(x)map.setView([x.data.lat,x.data.lon],18)});
- const csv=document.getElementById('csv');if(csv)csv.onclick=exportCsv;const sh=document.getElementById('share');if(sh)sh.onclick=shareReports;const rp=document.getElementById('report');if(rp)rp.onclick=printReport;const bk=document.getElementById('bak');if(bk)bk.onclick=exportJson;const au=document.getElementById('auto');if(au)au.onclick=()=>{S.auto=!AUTO();save();render(false);toast(AUTO()?'Die App springt automatisch zum nächsten Halt, wenn du dort warst':'Automatisch weiter ist aus')};
+ const csv=document.getElementById('csv');if(csv)csv.onclick=exportCsv;const sh=document.getElementById('share');if(sh)sh.onclick=shareReports;const rp=document.getElementById('report');if(rp)rp.onclick=printReport;const bk=document.getElementById('bak');if(bk)bk.onclick=exportJson;const pb=document.getElementById('planb');if(pb){const pf=document.getElementById('planf');pb.onclick=()=>pf.click();pf.onchange=()=>{if(pf.files[0])uploadPlan(pf.files[0])}}const au=document.getElementById('auto');if(au)au.onclick=()=>{S.auto=!AUTO();save();render(false);toast(AUTO()?'Die App springt automatisch zum nächsten Halt, wenn du dort warst':'Automatisch weiter ist aus')};
  const rs=document.getElementById('reset');if(rs)rs.onclick=()=>{if(rs.dataset.arm){S={cur:0,done:[]};save();setTab('tour');render(true)}else{rs.dataset.arm=1;rs.textContent='Wirklich zurücksetzen?';setTimeout(()=>{rs.dataset.arm='';rs.textContent='Tour zurücksetzen'},4000)}};
  if(tab==='add')wireAdd();
 }
@@ -353,11 +375,22 @@ function startWatch(cb){if(!navigator.geolocation){toast('Standort wird von dies
  if(watch===null)watch=navigator.geolocation.watchPosition(p=>{me=[p.coords.latitude,p.coords.longitude];meAcc=p.coords.accuracy;
   if(!meM)meM=L.marker(me,{icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[18,18],iconAnchor:[9,9]}),zIndexOffset:2000}).addTo(map);else meM.setLatLng(me);
   if(follow)map.setView(me,Math.max(map.getZoom(),17));upd();if(cb){const c=cb;cb=null;c()}},
-  e=>{toast('Kein Standort. Bitte Standortzugriff erlauben oder „Auf Karte setzen“ nutzen.');follow=false;document.getElementById('loc').classList.remove('on');watch=null},{enableHighAccuracy:true,maximumAge:3000,timeout:20000});
+  e=>{if(e.code!==1&&me)return;if(e.code!==1&&!window._gpsWarned){window._gpsWarned=1;return}toast(e.code===1?'Standort ist blockiert. Bitte in den Einstellungen des Handys erlauben.':'Kein GPS Empfang. Alternativ „Auf Karte setzen“ nutzen.');follow=false;document.getElementById('loc').classList.remove('on');watch=null},{enableHighAccuracy:true,maximumAge:3000,timeout:20000});
  else if(cb&&me)cb();}
+let si=0,siKey=null,mnvM=null;
+function syncSi(){const k=keyOf(T[curIdx()]);if(k!==siKey){siKey=k;si=0}}
+function drawMnv(){const cs=T[curIdx()];if(mnvM){map.removeLayer(mnvM);mnvM=null}if(!cs.l)return;syncSi();const st=cs.l.steps[si+1];if(!st)return;
+ mnvM=L.marker(st.loc,{icon:L.divIcon({className:'',html:`<div class="mnv">${svg(st.i)}</div>`,iconSize:[30,30],iconAnchor:[15,15]}),zIndexOffset:1500}).addTo(map)}
+function navTick(){const cs=T[curIdx()];if(!cs.l||!me)return;syncSi();const st=cs.l.steps;let moved=false;
+ // advance when close to the next maneuver, or skip ahead if a later maneuver is closer
+ for(let j=si+1;j<st.length;j++){if(dist(me[0],me[1],st[j].loc[0],st[j].loc[1])<25){si=j;moved=true}}
+ const nd=document.getElementById('nd');const nx=st[si+1];
+ if(moved&&tab==='tour'){const v=document.getElementById('view');const y=v.scrollTop;render(false);v.scrollTop=y}
+ else if(nd&&nx)nd.textContent='in '+fm(Math.max(0,Math.round(dist(me[0],me[1],nx.loc[0],nx.loc[1]))));
+ if(follow&&tab==='tour')map.panTo(me,{animate:true})}
 let arrivedKey=null;
-function maybeAuto(){if(me&&!autoTried&&S.auto!==false){autoTried=true;bestFromHere(true)}}const AUTO=()=>S.auto!==false;
-function upd(){if(!me)return;maybeAuto();const ci=curIdx(),cs=T[ci],t=cs.to;const m=dist(me[0],me[1],t.lat,t.lon);const k=keyOf(cs);
+function maybeAuto(){if(me&&!autoTried){follow=true;const lb=document.getElementById('loc');if(lb)lb.classList.add('on')}if(me&&!autoTried&&S.auto!==false){autoTried=true;bestFromHere(true)}}const AUTO=()=>S.auto!==false;
+function upd(){if(!me)return;maybeAuto();navTick();const ci=curIdx(),cs=T[ci],t=cs.to;const m=dist(me[0],me[1],t.lat,t.lon);const k=keyOf(cs);
  const g=document.getElementById('gps');if(g)g.textContent=m<40?'● Du bist da':'● Noch '+fm(Math.round(m))+' Luftlinie bis zum Halt';
  if(!AUTO()||t.end)return;
  if(m<35&&arrivedKey!==k){arrivedKey=k;toast('Angekommen: '+t.street);if(navigator.vibrate)navigator.vibrate(200)}
@@ -451,7 +484,7 @@ async function cloudUpload(rec){
   const r=await fetch(`${SUPA_URL}/rest/v1/meldungen?on_conflict=client_id`,{method:'POST',headers:{...H,'Content-Type':'application/json',Prefer:'resolution=ignore-duplicates,return=minimal'},body:JSON.stringify(row)});
   if(!r.ok)throw new Error('db '+r.status);
   rec.synced=true;await col.put(rec);return true}catch(e){console.warn(e);return false}}
-async function cloudSyncPending(){if(!cloudOn||!navigator.onLine)return;let n=0;for(const r of reports.filter(r=>r.local&&!r.synced)){if(await cloudUpload(r))n++}if(n){toast(n+' Meldung(en) online gespeichert ✓');render(false)}}
+async function cloudSyncPending(){if(!cloudOn||!navigator.onLine)return;let n=0;for(const r of reports.concat(marks).filter(r=>r.local&&!r.synced)){if(await cloudUpload(r))n++}if(n){toast(n+' Meldung(en) online gespeichert ✓');render(false)}}
 async function cloudFetch(){if(!cloudOn)return[];try{const r=await fetch(`${SUPA_URL}/rest/v1/meldungen?select=*&deleted=eq.false&order=created_at.asc`,{headers:H});if(!r.ok)return null;
  return (await r.json()).map(x=>({id:x.client_id,createdAt:x.created_at,author:{id:'cloud',name:'App'},synced:true,remote:true,data:{kind:x.kind,state:x.state,lat:x.lat,lon:x.lon,street:x.street||'',ortsteil:x.ortsteil||'',note:x.note||'',photo:x.photo_url||''}}))}catch(e){return null}}
 async function cloudDelete(id){if(!cloudOn)return;try{await fetch(`${SUPA_URL}/rest/v1/meldungen?client_id=eq.${encodeURIComponent(id)}`,{method:'PATCH',headers:{...H,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({deleted:true})})}catch(e){}}
@@ -479,7 +512,7 @@ function solveOpen(C,n){let rest=[...Array(n).keys()].slice(1),t=[0],cur=0;while
 async function bestFromHere(silent){
  if(busy)return;if(!me){startWatch(()=>bestFromHere(silent));if(!silent)toast('Warte auf deinen Standort …');return}
  if(dist(me[0],me[1],N.start.lat,N.start.lon)>15000){if(!silent)toast('Du bist zu weit weg von Bad Köstritz');return}
- const rem=HALTS.filter(h=>!S.done.includes('H'+h.n)).map(h=>({kind:'leg',to:h,lat:h.lat,lon:h.lon}))
+ const rem=HALTS.filter(h=>liveBins(h).length&&!S.done.includes('H'+h.n)).map(h=>({kind:'leg',to:h,lat:h.lat,lon:h.lon}))
   .concat(reports.filter(r=>r.data.kind!=='container'&&r.data.state!=='fehlt'&&!S.done.includes('R'+r.id)).map(r=>({kind:'rep',r,lat:r.data.lat,lon:r.data.lon,to:{n:'+',street:r.data.street||'Neu gemeldet',ortsteil:r.data.ortsteil||'',lat:r.data.lat,lon:r.data.lon}})));
  if(!rem.length){if(!silent)toast('Alle Halte erledigt');return}
  busy=true;if(!silent)toast('Berechne die beste Route ab hier …');
@@ -499,14 +532,22 @@ async function bestFromHere(silent){
   toast(`Beste Route ab hier: ${out.length-1} Halte, ${(dynKm/1000).toFixed(1).replace('.',',')} km`)
  }catch(e){if(!silent)toast('Route konnte nicht berechnet werden, kein Netz?')}
  busy=false}
-function refreshTour(){T=dyn||tourStops();drawReports();render(false)}
+async function markBin(nr,kind){const it=N.items.find(i=>i.nr===nr);if(!it)return;await unmarkBin(nr,true);
+ const rec=await col.add({kind,state:'ok',lat:+it.lat.toFixed(6),lon:+it.lon.toFixed(6),street:it.street||'',ortsteil:it.ortsteil||'',note:'bin:'+nr,photo:''});rec.local=true;marks.push(rec);
+ cloudUpload(rec);refreshTour();toast(kind==='entfernt'?'Als „gibt es nicht“ markiert, Mülleimer '+nr+' ist aus der Tour raus':'Mülleimer '+nr+' bestätigt ✓')}
+async function unmarkBin(nr,quiet){for(const m of marks.filter(m=>m.data.note==='bin:'+nr)){try{await col.remove(m.id)}catch(e){}await cloudDelete(m.id)}marks=marks.filter(m=>m.data.note!=='bin:'+nr);if(!quiet){refreshTour();toast('Rückgängig gemacht')}}
+async function uploadPlan(file){toast('Stadtplan wird hochgeladen …');try{const photo=await shrink(file,2400,.82);
+ const rec=await col.add({kind:'stadtplan',state:'ok',lat:N.start.lat,lon:N.start.lon,street:'Stadtplan',ortsteil:'',note:'',photo});rec.local=true;marks.push(rec);
+ const ok=await cloudUpload(rec);render(false);toast(ok?'Stadtplan hochgeladen ✓':'Gespeichert, wird hochgeladen sobald Netz da ist')}catch(e){toast('Foto konnte nicht gelesen werden')}}
+window.markBin=markBin;window.unmarkBin=unmarkBin;
+function refreshTour(){if(dyn)dyn=dyn.filter(x=>x.kind!=='leg'||x.to.end||liveBins(x.to).length);T=dyn||tourStops();drawReports();render(false)}
 async function loadReports(){
  let local=[];try{local=(await col.page()).records||[]}catch(e){}
- local.forEach(r=>r.local=true);reports=local;refreshTour();
+ local.forEach(r=>r.local=true);splitRecs(local);refreshTour();
  const remote=await cloudFetch();
  if(remote){const ids=new Set(local.map(r=>r.id));const rids=new Set(remote.map(r=>r.id));
   // local synced records deleted elsewhere disappear; unsynced stay
-  reports=local.filter(r=>!r.synced||rids.has(r.id)).concat(remote.filter(r=>!ids.has(r.id)));refreshTour()}
+  splitRecs(local.filter(r=>!r.synced||rids.has(r.id)).concat(remote.filter(r=>!ids.has(r.id))));refreshTour()}
  cloudSyncPending()}
 document.getElementById('mapbig').onclick=()=>{const a=document.getElementById('app');const on=!a.classList.contains('mapfull');a.classList.toggle('mapfull',on);document.getElementById('mapbig').textContent=on?'⤡':'⤢';setTimeout(()=>{map.invalidateSize();drawMap(true)},80)};
 render(true);loadReports();setTimeout(()=>startWatch(),800);
