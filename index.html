@@ -17,7 +17,7 @@
 <meta name="twitter:image" content="https://muelleimer-bad-koestritz.github.io/og-image.jpg">
 <meta name="apple-mobile-web-app-title" content="Mülleimer"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>Mülleimertour Bad Köstritz: Karte, Navi und Meldungen</title>
-<link rel="stylesheet" href="vendor/leaflet.css"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="vendor/leaflet.css"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
 <script src="vendor/leaflet.js"></script><script src="data.js"></script>
 <style>
 :root{--ink:#14201b;--mut:#66756d;--line:#e4e9e6;--bg:#f4f6f5;--brand:#16794a;--brand2:#0f5c37;--acc:#e8590c;--done:#9aa7a0;--new:#d9480f;--blue:#1a73e8}
@@ -208,11 +208,45 @@ details.way summary span{margin-left:auto}
 .sw .swdel{position:absolute;right:0;top:0;bottom:0;width:104px;border:0;background:#d9480f;color:#fff;font:inherit;font-weight:750;font-size:14.5px;line-height:1.2;cursor:pointer}
 .bins .sw{border-radius:12px}.list .sw>.row.cur{background:#fff6ef}
 .lsum{padding:12px 16px;font-size:14px;border-bottom:1px solid var(--line);background:#f7faf8}.lsum span{font-size:12.5px;color:var(--mut)}
+
+.tw{display:flex;align-items:center;gap:12px}.tt{flex:1;min-width:0}
+.masc{flex:none;width:52px;height:52px;margin:-6px 0 -8px -4px;cursor:pointer;filter:drop-shadow(0 2px 3px rgba(0,0,0,.18))}
+.masc .msv{width:100%;height:100%;overflow:visible;display:block}
+.masc .mb{transform-box:view-box;transform-origin:50px 94px}
+.masc .ml{transform-box:view-box;transform-origin:19px 32px;animation:peek 11s 3s infinite}
+.masc .mey{transform-box:view-box;transform-origin:50px 51px;animation:blink 4.6s infinite}
+.masc .mpu{transform-box:view-box}
+.masc .mball{opacity:0;transform-box:fill-box;transform-origin:center}
+.top .masc{background:linear-gradient(#fff,#eef7f1);border-radius:15px;padding:4px 5px 3px;margin:0;box-shadow:0 2px 8px rgba(0,0,0,.18);filter:none}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+@keyframes peek{0%,90%,100%{transform:rotate(0)}93%{transform:rotate(-16deg)}95%{transform:rotate(-16deg)}97%{transform:rotate(2deg)}}
+.masc.eat .ml{animation:lid 1s cubic-bezier(.3,1.5,.5,1)}
+@keyframes lid{0%{transform:rotate(0)}18%,52%{transform:rotate(-42deg)}70%{transform:rotate(5deg)}84%{transform:rotate(-2deg)}100%{transform:rotate(0)}}
+.masc.eat .mball{animation:ball 1s ease-in}
+@keyframes ball{0%,12%{opacity:0;transform:translate(0,-46px) rotate(0)}16%{opacity:1}42%{opacity:1;transform:translate(0,4px) rotate(220deg)}47%,100%{opacity:0;transform:translate(0,10px) rotate(240deg)}}
+.masc.eat .mb{animation:munch 1s}
+@keyframes munch{0%,44%{transform:none}56%{transform:scale(1.1,.86)}70%{transform:scale(.95,1.07) translateY(-4px)}84%{transform:scale(1.03,.97)}100%{transform:none}}
+.masc.eat .mmo{animation:yum 1s}@keyframes yum{50%,80%{d:path("M43 60.5q7 8 14 0")}}
+.masc.no .mb{animation:shake .8s}
+@keyframes shake{15%{transform:rotate(-9deg)}35%{transform:rotate(8deg)}55%{transform:rotate(-6deg)}75%{transform:rotate(3deg)}100%{transform:none}}
+.masc.no .mpu{animation:look .8s}@keyframes look{0%,100%{transform:none}20%,40%{transform:translate(-2.4px,0)}55%,75%{transform:translate(2.4px,0)}}
+.masc.no .mmo{animation:hmm .8s}@keyframes hmm{20%,85%{d:path("M45 63.5q5.5 -3 11 0")}}
+.masc.party .mb{animation:hop .55s ease-out 4}
+@keyframes hop{0%,100%{transform:none}30%{transform:scale(1.06,.92)}60%{transform:translateY(-14px) rotate(-4deg)}}
+.masc.party .ml{animation:lid .55s 4}
+.fin .masc{width:140px;height:140px;margin:0 auto 6px}
+@media (prefers-reduced-motion:reduce){.masc *{animation:none!important}}
+@media (max-width:820px){.top .masc{width:46px;height:46px;border-radius:14px}.tw{gap:10px}.rst{padding:8px 12px}}
+.rst{flex:none;border:1.5px solid rgba(255,255,255,.55);background:rgba(255,255,255,.12);color:#fff;font:inherit;font-weight:700;font-size:14px;border-radius:999px;padding:8px 13px;cursor:pointer}
+.sheet{position:fixed;inset:0;z-index:4000;background:rgba(20,32,27,.45);display:none;align-items:flex-end;justify-content:center}.sheet.on{display:flex}
+.shin{background:#fff;width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;animation:up .22s ease-out}
+.shin b{font-size:17px;padding:2px 4px 4px}.shin .btn{min-height:60px;font-size:16.5px;text-align:left;padding:12px 16px}.shin .btn small{display:block;font-weight:500;font-size:13px;opacity:.85;margin-top:2px}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
 @media print{.nav,.actions,.loc{display:none}}
 </style></head><body>
 <div class="app" id="app">
  <div class="panel">
-  <div class="top"><h1 id="title">Mülleimertour Bad Köstritz</h1><div class="meta" id="meta"></div><div class="prog"><i id="bar"></i></div></div>
+  <div class="top"><div class="tw"><div class="masc" id="masc"><svg class="msv" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="mgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#25a466"/><stop offset="1" stop-color="#126b41"/></linearGradient><linearGradient id="mgL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#147a4a"/><stop offset="1" stop-color="#0c4f30"/></linearGradient></defs><ellipse class="msh" cx="50" cy="96" rx="25" ry="3" fill="rgba(0,0,0,.16)"/><g class="mb"><g class="mball"><path d="M44.5 27.5l3.5-3.8 4.6.6 3.6 2.6.2 4.6-3.2 3.4-4.8.4-3.6-2.6z" fill="#fffdf7" stroke="#bdb6a4" stroke-width="1.1" stroke-linejoin="round"/><path d="M47.5 25.5l2.2 4.2 4.4-.4M49.7 29.7l-1.2 4.6" fill="none" stroke="#cfc8b6" stroke-width=".9" stroke-linecap="round"/></g><path d="M23 35h54l-5 54.5a5 5 0 0 1-5 4.5H33a5 5 0 0 1-5-4.5z" fill="url(#mgB)"/><path d="M27 35h4l4.5 59h-2.5a5 5 0 0 1-5-4.5z" fill="rgba(255,255,255,.12)"/><g stroke="rgba(0,0,0,.14)" stroke-width="2.6" stroke-linecap="round"><path d="M40 73v14M50 73v14M60 73v14"/></g><g class="mey"><ellipse cx="40.5" cy="51" rx="6.4" ry="7.4" fill="#fff"/><ellipse cx="59.5" cy="51" rx="6.4" ry="7.4" fill="#fff"/><g class="mpu"><circle cx="41.5" cy="52.2" r="3.5" fill="#14201b"/><circle cx="60.5" cy="52.2" r="3.5" fill="#14201b"/><circle cx="42.8" cy="50.8" r="1.2" fill="#fff"/><circle cx="61.8" cy="50.8" r="1.2" fill="#fff"/></g></g><ellipse cx="32.5" cy="61.5" rx="4.6" ry="2.8" fill="#ff8b78" opacity=".85"/><ellipse cx="67.5" cy="61.5" rx="4.6" ry="2.8" fill="#ff8b78" opacity=".85"/><path class="mmo" d="M44.5 61.5q5.5 5.5 11 0" fill="none" stroke="#14201b" stroke-width="2.6" stroke-linecap="round"/><g class="ml"><rect x="40.5" y="20" width="19" height="9" rx="4.5" fill="none" stroke="#0c4f30" stroke-width="3.4"/><rect x="19" y="27" width="62" height="9.5" rx="4.75" fill="url(#mgL)"/><rect x="23" y="28.6" width="40" height="2.2" rx="1.1" fill="rgba(255,255,255,.22)"/></g></g></svg></div><div class="tt"><h1 id="title">Mülleimertour Bad Köstritz</h1><div class="meta" id="meta"></div><div class="prog"><i id="bar"></i></div></div><button class="rst" id="rst">↻ Neu</button></div></div>
   <div class="view" id="view"></div>
   <div class="actions" id="actions">
    <button class="btn" id="back" aria-label="Zurück">◀</button>
@@ -233,11 +267,16 @@ details.way summary span{margin-left:auto}
  </div>
 </div>
 <div class="toast" id="toast"></div>
+<div class="sheet" id="sheet"><div class="shin"><b>Tour neu starten</b>
+<button class="btn pri" id="rs1">↻ Route ab hier neu berechnen<small>Erledigte Halte bleiben erledigt</small></button>
+<button class="btn go" id="rs2">Ganz neue Tour ab hier<small>Alle Halte wieder offen, gemeldete Mülleimer bleiben</small></button>
+<button class="btn" id="rs0">Abbrechen</button></div></div>
 <script>
 const N=window.APPDATA;const legs=N.legs;const nBase=legs.length-1;
 const KEY='bk-tour-v3';
 const ST={get(){try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}},set(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}}};
 let S=ST.get()||{cur:0,done:[]};let tab='tour';
+const NEWTOUR=S.last&&Date.now()-S.last>8*3600e3&&S.done&&S.done.length;if(NEWTOUR){S.done=[];S.curKey=null;S.cur=0}
 const col=(()=>{let dbp=null;const db=()=>dbp||(dbp=new Promise((res,rej)=>{const r=indexedDB.open('bk-muell',1);r.onupgradeneeded=()=>r.result.createObjectStore('meldungen',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
  const tx=async(mode,fn)=>{const d=await db();return new Promise((res,rej)=>{const t=d.transaction('meldungen',mode);const st=t.objectStore('meldungen');const out=fn(st);t.oncomplete=()=>res(out&&out.result!==undefined?out.result:out);t.onerror=()=>rej(t.error)})};
  return{async page(){const all=await tx('readonly',st=>st.getAll());return{records:all||[],next:null}},
@@ -294,7 +333,7 @@ function tourStops(){
 let T=tourStops();
 function keyOf(s){return s.kind==='leg'?(s.to.end?'END':'H'+s.to.n):'R'+s.r.id}
 function curIdx(){let i=T.findIndex(s=>keyOf(s)===S.curKey);if(i<0){i=Math.min(S.cur||0,T.length-1)}return i}
-function save(){ST.set(S)}
+function save(){S.last=Date.now();ST.set(S)}
 
 function drawMap(fit){
  markers.clearLayers();binLayer.clearLayers();labels.clearLayers();
@@ -396,7 +435,7 @@ let lastTab=null;var render=function(fit){
  const dn=T.filter(x=>!(x.kind==='leg'&&x.to.end)&&S.done.includes(keyOf(x)));
  const bd=dn.reduce((a,x)=>a+(x.kind==='leg'?x.to.bins.length:1),0);
  document.getElementById('bar').style.width=(dn.length/nh*100)+'%';
- document.getElementById('meta').textContent=`${bd} von ${binsTotal()} Mülleimern geleert · ${dyn?(dynKm/1000).toFixed(1).replace('.',','):String(N.km).replace('.',',')} km · ca. ${dyn?Math.round(dynMin/60):N.minutes} min`;
+ document.getElementById('meta').textContent=`${bd} von ${binsTotal()} geleert · ${dyn?(dynKm/1000).toFixed(1).replace('.',','):String(N.km).replace('.',',')} km · ${dyn?Math.round(dynMin/60):N.minutes} min`;
  const ci=curIdx(),t=T[ci].to;
  document.getElementById('gm').href=`https://www.google.com/maps/dir/?api=1&destination=${t.lat},${t.lon}&travelmode=driving`;
  {const nx=T.slice(ci).filter(x=>!(x.kind==='leg'&&x.to.end)).slice(0,10);if(!nx.length)nx.push(T[T.length-1]);const dst=nx[nx.length-1].to;const wp=nx.slice(0,-1).map(x=>x.to.lat.toFixed(6)+','+x.to.lon.toFixed(6)).join('|');
@@ -414,7 +453,7 @@ function wire(){
  v.querySelectorAll('.row').forEach(r=>r.onclick=()=>{if(swOpen(r))return;S.curKey=keyOf(T[+r.dataset.k]);save();setTab('tour');render(true)});
  v.querySelectorAll('[data-r]').forEach(r=>r.onclick=()=>{if(swOpen(r))return;const x=reports.find(y=>y.id===r.dataset.r);if(x)map.setView([x.data.lat,x.data.lon],18)});
  const csv=document.getElementById('csv');if(csv)csv.onclick=exportCsv;const sh=document.getElementById('share');if(sh)sh.onclick=shareReports;const rp=document.getElementById('report');if(rp)rp.onclick=printReport;const bk=document.getElementById('bak');if(bk)bk.onclick=exportJson;const pb=document.getElementById('planb');if(pb){const pf=document.getElementById('planf');pb.onclick=()=>pf.click();pf.onchange=()=>{if(pf.files[0])uploadPlan(pf.files[0])}}const au=document.getElementById('auto');if(au)au.onclick=()=>{S.auto=!AUTO();save();render(false);toast(AUTO()?'Die App springt automatisch zum nächsten Halt, wenn du dort warst':'Automatisch weiter ist aus')};
- const rs=document.getElementById('reset');if(rs)rs.onclick=()=>{if(rs.dataset.arm){S={cur:0,done:[]};save();setTab('tour');render(true)}else{rs.dataset.arm=1;rs.textContent='Wirklich zurücksetzen?';setTimeout(()=>{rs.dataset.arm='';rs.textContent='Tour zurücksetzen'},4000)}};
+ const rs=document.getElementById('reset');if(rs)rs.onclick=()=>{if(rs.dataset.arm){restartTour(true)}else{rs.dataset.arm=1;rs.textContent='Wirklich zurücksetzen?';setTimeout(()=>{rs.dataset.arm='';rs.textContent='Tour zurücksetzen'},4000)}};
  if(tab==='add')wireAdd();
 }
 const SWW=104;
@@ -430,23 +469,24 @@ function wireSwipe(v){
  v.querySelectorAll('.swdel').forEach(b=>b.onclick=async e=>{e.stopPropagation();const [t,id]=b.dataset.del.split(/:(.*)/);
   if(t==='R'){await delRepNow(id);return}
   const st=T[+id];if(!st||!st.to.bins)return;const k=keyOf(st);const ci=curIdx();const wasCur=keyOf(T[ci])===k;const nk=wasCur?nextKeyOf(ci):null;
-  await Promise.all(liveBins(st.to).map(x=>markBin(x.nr,'entfernt',true)));if(wasCur&&nk){S.curKey=nk;save()}refreshTour();toast(st.to.street+' ist aus der Tour raus. Zurückholen geht in der Übersicht.')})}
+  mascot('no');await Promise.all(liveBins(st.to).map(x=>markBin(x.nr,'entfernt',true)));if(wasCur&&nk){S.curKey=nk;save()}refreshTour();toast(st.to.street+' ist aus der Tour raus. Zurückholen geht in der Übersicht.')})}
 const gone=new Set();
-function delRepNow(id){gone.add(id);const ci=curIdx();if(keyOf(T[ci])==='R'+id){const nk=nextKeyOf(ci);if(nk){S.curKey=nk;save()}}reports=reports.filter(r=>r.id!==id);if(dyn)dyn=dyn.filter(x=>keyOf(x)!=='R'+id);refreshTour();toast('Meldung gelöscht');col.remove(id).catch(()=>{});cloudDelete(id)}
+function delRepNow(id){gone.add(id);mascot('no');const ci=curIdx();if(keyOf(T[ci])==='R'+id){const nk=nextKeyOf(ci);if(nk){S.curKey=nk;save()}}reports=reports.filter(r=>r.id!==id);if(dyn)dyn=dyn.filter(x=>keyOf(x)!=='R'+id);refreshTour();toast('Meldung gelöscht');col.remove(id).catch(()=>{});cloudDelete(id)}
+function mascot(k){const m=document.getElementById('masc');if(!m)return;m.classList.remove('eat','no','party');void m.offsetWidth;m.classList.add(k);clearTimeout(m._t);m._t=setTimeout(()=>m.classList.remove(k),k==='party'?2400:1100)}
 function setTab(t){tab=t;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));if(t==='add'&&!draft)draft={kind:'muell',state:'ok'}}
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{setTab(b.dataset.t);render(b.dataset.t==='tour');if(b.dataset.t==='add'&&!draft.lat)getPos(true);});
 function advance(k,nk,msg){clearTimeout(autoT);autoT=null;if(!S.done.includes(k))S.done.push(k);
  if(nk){S.curKey=nk;save();T=dyn?dyn.filter(x=>x.kind!=='leg'||x.to.end||liveBins(x.to).length||keyOf(x)===nk):tourStops();if(dyn)dyn=T;setTab('tour');render(true);const nt=T[curIdx()].to;toast((msg?msg+' ':'')+'Weiter zu '+nt.street)}
- else{save();document.getElementById('view').innerHTML=`<div class="fin"><div style="font-size:46px">✓</div><h2>Tour geschafft</h2><p>${binsTotal()} Mülleimer geleert.</p></div>`;document.getElementById('actions').style.display='none'}}
+ else{save();document.getElementById('view').innerHTML=`<div class="fin"><div class="masc party" id="masc2">${document.querySelector('#masc .msv').outerHTML}</div><h2>Tour geschafft</h2><p>${binsTotal()} Mülleimer geleert. Alle satt.</p></div>`;mascot('party');document.getElementById('actions').style.display='none'}}
 function nextKeyOf(ci){return ci<T.length-1?keyOf(T[ci+1]):null}
 document.getElementById('go').onclick=async()=>{
  const ci=curIdx(),cs=T[ci],k=keyOf(cs),nk=nextKeyOf(ci);let msg='';
- if(cs.kind==='leg'&&!cs.to.end){const un=liveBins(cs.to).filter(b=>!markOf(b.nr));if(un.length){await Promise.all(un.map(b=>markBin(b.nr,'bestaetigt',true)));msg=(un.length>1?un.length+' Mülleimer':'Mülleimer')+' bestätigt ✓'}}
+ if(cs.kind==='leg'&&!cs.to.end){const un=liveBins(cs.to).filter(b=>!markOf(b.nr));if(un.length){mascot('eat');await Promise.all(un.map(b=>markBin(b.nr,'bestaetigt',true)));msg=(un.length>1?un.length+' Mülleimer':'Mülleimer')+' bestätigt ✓'}}
  advance(k,nk,msg)};
 window.tapBin=async(nr,kind)=>{
  const ci=curIdx(),cs=T[ci],k=keyOf(cs),nk=nextKeyOf(ci);
  const mine=cs.kind==='leg'&&(cs.to.bins||[]).some(b=>b.nr===nr);
- if(navigator.vibrate)navigator.vibrate(30);
+ if(navigator.vibrate)navigator.vibrate(30);mascot(kind==='entfernt'?'no':'eat');
  await markBin(nr,kind,true);
  if(!mine){refreshTour();toast(kind==='entfernt'?'Mülleimer '+nr+' ist aus der Tour raus':'Mülleimer '+nr+' bestätigt ✓');return}
  const open=(cs.to.bins||[]).filter(b=>!markOf(b.nr));
@@ -651,5 +691,14 @@ async function loadReports(force){if(syncing)return;syncing=true;try{
 setInterval(()=>{if(!document.hidden&&navigator.onLine)loadReports()},20000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadReports()});
 document.getElementById('mapbig').onclick=()=>{const a=document.getElementById('app');const on=!a.classList.contains('mapfull');a.classList.toggle('mapfull',on);document.getElementById('mapbig').textContent=on?'⤡':'⤢';setTimeout(()=>{map.invalidateSize();drawMap(true)},80)};
+function restartTour(full){document.getElementById('sheet').classList.remove('on');clearTimeout(autoT);autoT=null;
+ if(full){S.done=[];S.curKey=null;S.cur=0;arrivedKey=null;dyn=null;T=tourStops();save()}
+ setTab('tour');render(true);if(full)toast('Neue Tour ✓ Route wird ab deinem Standort berechnet …');bestFromHere(false)}
+document.getElementById('rst').onclick=()=>document.getElementById('sheet').classList.add('on');
+document.getElementById('rs0').onclick=()=>document.getElementById('sheet').classList.remove('on');
+document.getElementById('sheet').onclick=e=>{if(e.target.id==='sheet')e.target.classList.remove('on')};
+document.getElementById('rs1').onclick=()=>restartTour(false);document.getElementById('rs2').onclick=()=>restartTour(true);
+if(NEWTOUR)setTimeout(()=>toast('Neue Tour gestartet ✓ Route ab deinem Standort'),1800);
+document.getElementById('masc').onclick=()=>mascot(['eat','no','party'][Math.floor(Math.random()*3)]);
 render(true);loadReports(true);setTimeout(()=>startWatch(),800);
 </script></body></html>
