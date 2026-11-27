@@ -131,7 +131,7 @@ html,body{margin:0;height:100%;font:15px/1.4 -apple-system,BlinkMacSystemFont,"S
 <div class="toast" id="toast"></div>
 <script>
 const N=window.APPDATA;const legs=N.legs;const nBase=legs.length-1;
-const KEY='bk-tour-v2';
+const KEY='bk-tour-v3';
 const ST={get(){try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}},set(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}}};
 let S=ST.get()||{cur:0,done:[]};let tab='tour';
 const col=(()=>{let dbp=null;const db=()=>dbp||(dbp=new Promise((res,rej)=>{const r=indexedDB.open('bk-muell',1);r.onupgradeneeded=()=>r.result.createObjectStore('meldungen',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
@@ -183,7 +183,7 @@ function tourStops(){
  return res;
 }
 let T=tourStops();
-function keyOf(s){return s.kind==='leg'?'L'+s.i:'R'+s.r.id}
+function keyOf(s){return s.kind==='leg'?(s.to.end?'END':'H'+s.to.n):'R'+s.r.id}
 function curIdx(){let i=T.findIndex(s=>keyOf(s)===S.curKey);if(i<0){i=Math.min(S.cur||0,T.length-1)}return i}
 function save(){ST.set(S)}
 
@@ -192,14 +192,14 @@ function drawMap(fit){
  const ci=curIdx();const cs=T[ci];
  T.forEach((s,k)=>{if(s.kind==='leg'&&s.to.end)return;const isCur=k===ci,isDone=S.done.includes(keyOf(s));
   const cls=s.kind==='rep'?'new':'';const c=isCur?'cur':(isDone?'done':cls);
-  const m=L.marker([s.to.lat,s.to.lon],{icon:L.divIcon({className:'',html:`<div class="mp ${c}">${s.kind==='rep'?'+':s.to.n}</div>`,iconSize:isCur?[40,40]:[30,30],iconAnchor:isCur?[20,20]:[15,15]}),zIndexOffset:isCur?1000:(s.kind==='rep'?300:0)});
-  m.on('click',()=>{S.curKey=keyOf(s);save();setTab('tour');render(true)});m.bindTooltip(`${s.kind==='rep'?'Neu':s.to.n} · ${esc(s.to.street)}`);markers.addLayer(m)});
- const doneLegs=T.slice(0,ci).filter(s=>s.kind==='leg').map(s=>s.l.geom);doneLine.setLatLngs(doneLegs);
- if(cs.kind==='leg'){curLine.setLatLngs(cs.l.geom);curCasing.setLatLngs(cs.l.geom);
-  cs.to.bins.forEach(b=>binLayer.addLayer(L.marker([b.lat,b.lon],{icon:L.divIcon({className:'',html:'<div class="bd"></div>',iconSize:[12,12],iconAnchor:[6,6]})}).bindTooltip(TL[b.type]||'Mülleimer')));
+  const m=L.marker([s.to.lat,s.to.lon],{icon:L.divIcon({className:'',html:`<div class="mp ${c}">${s.kind==='rep'?'+':(dyn?k+1:s.to.n)}</div>`,iconSize:isCur?[40,40]:[30,30],iconAnchor:isCur?[20,20]:[15,15]}),zIndexOffset:isCur?1000:(s.kind==='rep'?300:0)});
+  m.on('click',()=>{S.curKey=keyOf(s);save();setTab('tour');render(true)});m.bindTooltip(`${s.kind==='rep'?'Neu':(dyn?k+1:s.to.n)} · ${esc(s.to.street)}`);markers.addLayer(m)});
+ const doneLegs=T.slice(0,ci).filter(s=>s.l).map(s=>s.l.geom);doneLine.setLatLngs(doneLegs);
+ if(cs.l){curLine.setLatLngs(cs.l.geom);curCasing.setLatLngs(cs.l.geom);
+  (cs.to.bins||[]).forEach(b=>binLayer.addLayer(L.marker([b.lat,b.lon],{icon:L.divIcon({className:'',html:'<div class="bd"></div>',iconSize:[12,12],iconAnchor:[6,6]})}).bindTooltip(TL[b.type]||'Mülleimer')));
   const seen=new Set();cs.l.steps.forEach(s=>{const nm=(s.t.match(/(?:in|auf) (.+)$/)||[])[1];if(nm&&!seen.has(nm)){seen.add(nm);labels.addLayer(L.tooltip({permanent:true,direction:'right',className:'street-label',offset:[8,0]}).setLatLng(s.loc).setContent(esc(nm)))}});
  }else{curLine.setLatLngs([]);curCasing.setLatLngs([])}
- if(fit){let b;if(cs.kind==='leg'&&cs.l.geom.length){b=L.latLngBounds(cs.l.geom);b.extend([cs.to.lat,cs.to.lon]);map.fitBounds(b,{padding:[50,50],maxZoom:17})}else map.setView([cs.to.lat,cs.to.lon],17)}
+ if(fit){let b;if(cs.l&&cs.l.geom.length){b=L.latLngBounds(cs.l.geom);b.extend([cs.to.lat,cs.to.lon]);map.fitBounds(b,{padding:[50,50],maxZoom:17})}else map.setView([cs.to.lat,cs.to.lon],17)}
 }
 function drawReports(){
  repLayer.clearLayers();
@@ -218,13 +218,13 @@ function tourView(){
  if(s.kind==='rep'){const d=s.r.data;
   return `<div class="stop"><div class="eyebrow">HALT ${pos} VON ${nHalts} · NEU GEMELDET</div><div class="street">${esc(t.street)}</div><div class="ort">${esc(t.ortsteil)}</div><div class="gps" id="gps"></div>
   <div class="pills"><span class="pill new">${esc(KIND[d.kind]||'Mülleimer')}</span>${d.state&&d.state!=='ok'?`<span class="pill warn">${esc(STATE[d.state])}</span>`:''}</div></div>
-  <div class="next"><div class="arrow" style="background:var(--new)">${svg('cam')}</div><div><b>Diesen Punkt hat jemand nachgetragen</b><span>Für den Weg dahin „In Google Maps navigieren“ nutzen</span></div></div>
+  <div class="next"><div class="arrow" style="background:var(--new)">${svg('cam')}</div><div><b>${s.l&&s.l.steps[1]?esc(s.l.steps[1].t):'Diesen Punkt hat jemand nachgetragen'}</b><span>${s.l?'nach '+fm(s.l.steps[0].d)+' · nachgetragener Mülleimer':'Für den Weg dahin Google Maps nutzen'}</span></div></div>
   ${d.photo?`<div style="padding:12px 18px"><img src="${d.photo}" style="width:100%;border-radius:12px" alt=""></div>`:''}${d.note?`<div class="sec">NOTIZ</div><div style="padding:0 18px 14px">${esc(d.note)}</div>`:''}<div style="padding:6px 18px 18px" class="hint">Gemeldet von ${esc(s.r.author&&s.r.author.name||'Gast')} am ${new Date(s.r.createdAt).toLocaleDateString('de-DE')}${canEdit(s.r)?` · <a href="#" onclick="delRep('${s.r.id}');return false" style="color:#d9480f">Meldung löschen</a>`:''}</div>`}
  const l=s.l;const nxt=l.steps[1]||l.steps[0];
  const w=t.walk>40?`<span class="pill warn">ca. ${t.walk} m zu Fuß</span>`:'';
  let h=`<div class="stop"><div class="eyebrow">${t.end?'LETZTE FAHRT':`HALT ${pos} VON ${nHalts}`} · ${fm(l.dist)} · ${fmin(l.dur)}</div>
  <div class="street">${esc(t.street)}</div><div class="ort">${esc(t.ortsteil)}</div><div class="gps" id="gps"></div>
- <div class="pills">${t.end?'':`<span class="pill">${t.bins.length} Mülleimer</span>`}${w}</div></div>`;
+ <div class="pills">${t.end?'':`<span class="pill">${t.bins.length} Mülleimer</span>`}${w}</div><button class="btn" id="best" style="margin-top:10px;width:100%;font-size:13.5px;padding:9px">◎ Beste Route ab meinem Standort neu berechnen</button></div>`;
  if(nxt)h+=`<div class="next"><div class="arrow">${svg(nxt.i)}</div><div><b>${esc(nxt.t)}</b><span>nach ${fm(l.steps[0].d)}</span></div></div>`;
  h+=`<div class="sec">SO FÄHRST DU</div><ul class="steps">`+l.steps.map((s,k)=>`<li data-k="${k}"><div class="ic">${svg(s.i)}</div><div class="tx">${esc(s.t)}</div><div class="d">${s.d?fm(s.d):''}</div></li>`).join('')+
  `<li><div class="ic">${svg(t.end?'flag':'bin')}</div><div class="tx"><b>${t.end?'Tour geschafft':'Anhalten: '+esc(t.street)}</b></div></li></ul>`;
@@ -234,7 +234,7 @@ function tourView(){
 function listView(){
  let h='',last='';const ci=curIdx();
  T.forEach((s,k)=>{const t=s.to;const o=s.kind==='leg'&&t.end?'ZURÜCK':(t.ortsteil||'Neu gemeldet').toUpperCase();if(o!==last){h+=`<div class="og">${esc(o)}</div>`;last=o}
-  h+=`<div class="row ${S.done.includes(keyOf(s))?'done':''} ${k===ci?'cur':''}" data-k="${k}"><div class="num ${s.kind==='rep'?'new':''}">${s.kind==='rep'?'+':(t.end?'⌂':t.n)}</div><div><div class="s">${esc(t.street)}</div><small>${s.kind==='rep'?'neu gemeldet':(t.end?'Ende':t.bins.length+' Mülleimer')}${t.walk>40?' · zu Fuß':''}</small></div><div class="k">${s.kind==='leg'?fm(s.l.dist):''}</div></div>`});
+  h+=`<div class="row ${S.done.includes(keyOf(s))?'done':''} ${k===ci?'cur':''}" data-k="${k}"><div class="num ${s.kind==='rep'?'new':''}">${s.kind==='rep'?'+':(t.end?'⌂':(dyn?k+1:t.n))}</div><div><div class="s">${esc(t.street)}</div><small>${s.kind==='rep'?'neu gemeldet':(t.end?'Ende':t.bins.length+' Mülleimer')}${t.walk>40?' · zu Fuß':''}</small></div><div class="k">${s.l?fm(s.l.dist):''}</div></div>`});
  return `<div class="list">${h}</div>`;
 }
 let draft=null;
@@ -275,10 +275,10 @@ var render=function(fit){
  const dn=T.filter(x=>!(x.kind==='leg'&&x.to.end)&&S.done.includes(keyOf(x)));
  const bd=dn.reduce((a,x)=>a+(x.kind==='leg'?x.to.bins.length:1),0);
  document.getElementById('bar').style.width=(dn.length/nh*100)+'%';
- document.getElementById('meta').textContent=`${bd} von ${binsTotal()} Mülleimern geleert · ${String(N.km).replace('.',',')} km · ca. ${N.minutes} min Fahrt`;
+ document.getElementById('meta').textContent=`${bd} von ${binsTotal()} Mülleimern geleert · ${dyn?(dynKm/1000).toFixed(1).replace('.',','):String(N.km).replace('.',',')} km · ca. ${dyn?Math.round(dynMin/60):N.minutes} min Fahrt${dyn?' ab deinem Standort':''}`;
  const ci=curIdx(),t=T[ci].to;
  document.getElementById('gm').href=`https://www.google.com/maps/dir/?api=1&destination=${t.lat},${t.lon}&travelmode=driving`;
- {const nx=T.slice(ci).filter(x=>!(x.kind==='leg'&&x.to.end)).slice(0,10);const dst=nx[nx.length-1].to;const wp=nx.slice(0,-1).map(x=>x.to.lat.toFixed(6)+','+x.to.lon.toFixed(6)).join('|');
+ {const nx=T.slice(ci).filter(x=>!(x.kind==='leg'&&x.to.end)).slice(0,10);if(!nx.length)nx.push(T[T.length-1]);const dst=nx[nx.length-1].to;const wp=nx.slice(0,-1).map(x=>x.to.lat.toFixed(6)+','+x.to.lon.toFixed(6)).join('|');
   const a=document.getElementById('gm9');a.href=`https://www.google.com/maps/dir/?api=1&destination=${dst.lat.toFixed(6)},${dst.lon.toFixed(6)}${wp?'&waypoints='+encodeURIComponent(wp):''}&travelmode=driving`;a.textContent=nx.length>1?`Halte ${ci+1}–${ci+nx.length} in Google Maps`:'Letzter Halt in Google Maps';a.style.display=t.end?'none':''}
  document.getElementById('go').textContent=t.end?'Tour beenden ✓':'Geleert, weiter ▶';
  document.getElementById('back').disabled=ci===0;
@@ -286,6 +286,7 @@ var render=function(fit){
 };
 function wire(){
  const v=document.getElementById('view');
+ {const bb=document.getElementById('best');if(bb)bb.onclick=()=>bestFromHere(false)}
  v.querySelectorAll('.steps li[data-k]').forEach(li=>li.onclick=()=>{const s=T[curIdx()].l.steps[+li.dataset.k];map.setView(s.loc,18)});
  v.querySelectorAll('.row').forEach(r=>r.onclick=()=>{S.curKey=keyOf(T[+r.dataset.k]);save();setTab('tour');render(true)});
  v.querySelectorAll('[data-r]').forEach(r=>r.onclick=()=>{const x=reports.find(y=>y.id===r.dataset.r);if(x)map.setView([x.data.lat,x.data.lon],18)});
@@ -310,8 +311,9 @@ function startWatch(cb){if(!navigator.geolocation){toast('Standort wird von dies
   if(follow)map.setView(me,Math.max(map.getZoom(),17));upd();if(cb){const c=cb;cb=null;c()}},
   e=>{toast('Kein Standort. Bitte Standortzugriff erlauben oder „Auf Karte setzen“ nutzen.');follow=false;document.getElementById('loc').classList.remove('on');watch=null},{enableHighAccuracy:true,maximumAge:3000,timeout:20000});
  else if(cb&&me)cb();}
-let arrivedKey=null;const AUTO=()=>S.auto!==false;
-function upd(){if(!me)return;const ci=curIdx(),cs=T[ci],t=cs.to;const m=dist(me[0],me[1],t.lat,t.lon);const k=keyOf(cs);
+let arrivedKey=null;
+function maybeAuto(){if(me&&!autoTried&&S.auto!==false){autoTried=true;bestFromHere(true)}}const AUTO=()=>S.auto!==false;
+function upd(){if(!me)return;maybeAuto();const ci=curIdx(),cs=T[ci],t=cs.to;const m=dist(me[0],me[1],t.lat,t.lon);const k=keyOf(cs);
  const g=document.getElementById('gps');if(g)g.textContent=m<40?'● Du bist da':'● Noch '+fm(Math.round(m))+' Luftlinie bis zum Halt';
  if(!AUTO()||t.end)return;
  if(m<35&&arrivedKey!==k){arrivedKey=k;toast('Angekommen: '+t.street);if(navigator.vibrate)navigator.vibrate(200)}
@@ -410,7 +412,50 @@ async function cloudFetch(){if(!cloudOn)return[];try{const r=await fetch(`${SUPA
  return (await r.json()).map(x=>({id:x.client_id,createdAt:x.created_at,author:{id:'cloud',name:'App'},synced:true,remote:true,data:{kind:x.kind,state:x.state,lat:x.lat,lon:x.lon,street:x.street||'',ortsteil:x.ortsteil||'',note:x.note||'',photo:x.photo_url||''}}))}catch(e){return null}}
 async function cloudDelete(id){if(!cloudOn)return;try{await fetch(`${SUPA_URL}/rest/v1/meldungen?client_id=eq.${encodeURIComponent(id)}`,{method:'PATCH',headers:{...H,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({deleted:true})})}catch(e){}}
 window.addEventListener('online',()=>cloudSyncPending());
-function refreshTour(){T=tourStops();drawReports();render(false)}
+
+/* ---------- beste Route ab Standort ---------- */
+let dyn=null,dynKm=0,dynMin=0,autoTried=false,busy=false;
+const HALTS=legs.filter(l=>!l.to.end).map(l=>l.to);
+const MODDE={'left':'links','right':'rechts','slight left':'leicht links','slight right':'leicht rechts','sharp left':'scharf links','sharp right':'scharf rechts','straight':'geradeaus','uturn':'wenden'};
+function instr(st){const m=st.maneuver,t=m.type,mod=m.modifier||'',nm=st.name||st.ref||'';const on=nm?' auf '+nm:'',into=nm?' in '+nm:'';const d=MODDE[mod]||'';const cap=x=>x.charAt(0).toUpperCase()+x.slice(1);
+ if(t==='depart')return['Losfahren'+on,'depart'];if(t==='arrive')return['Ziel erreicht','arrive'];
+ if(['roundabout','rotary','roundabout turn'].includes(t))return[m.exit?`Im Kreisverkehr ${m.exit}. Ausfahrt nehmen${into}`:'In den Kreisverkehr'+into,'roundabout'];
+ if(t==='exit roundabout'||t==='exit rotary')return['Kreisverkehr verlassen'+into,'roundabout'];
+ if(mod==='uturn')return['Wenden'+on,'uturn'];
+ if((t==='new name'||t==='continue')&&(mod==='straight'||!mod))return['Weiter geradeaus'+on,'straight'];
+ if(t==='end of road')return[`Am Ende der Straße ${d} abbiegen${into}`,mod];if(t==='fork')return[`An der Gabelung ${d} halten${on}`,mod];
+ if(mod==='straight')return['Geradeaus weiter'+on,'straight'];if(mod.includes('slight'))return[cap(d)+' halten'+on,mod];return[cap(d)+' abbiegen'+into,mod]}
+async function osrmJSON(u){const r=await fetch(u);const j=await r.json();if(j.code!=='Ok')throw new Error(j.code);return j}
+const cstr=p=>p[1].toFixed(6)+','+p[0].toFixed(6);
+function solveOpen(C,n){let rest=[...Array(n).keys()].slice(1),t=[0],cur=0;while(rest.length){let bi=0;rest.forEach((j,k)=>{if(C[cur][j]<C[cur][rest[bi]])bi=k});cur=rest.splice(bi,1)[0];t.push(cur)}
+ const cost=a=>{let c=0;for(let k=0;k<a.length-1;k++)c+=C[a[k]][a[k+1]];return c};let best=cost(t),imp=true,guard=0;
+ while(imp&&guard++<200){imp=false;for(let i=1;i<t.length-1;i++)for(let k=i+1;k<t.length;k++){const nt=t.slice(0,i).concat(t.slice(i,k+1).reverse(),t.slice(k+1));const c=cost(nt);if(c<best-1e-6){t=nt;best=c;imp=true}}
+  for(let i=1;i<t.length;i++)for(let j=1;j<t.length;j++){if(i===j)continue;const nt=t.slice();const x=nt.splice(i,1)[0];nt.splice(j,0,x);const c=cost(nt);if(c<best-1e-6){t=nt;best=c;imp=true}}}
+ return t.slice(1)}
+async function bestFromHere(silent){
+ if(busy)return;if(!me){startWatch(()=>bestFromHere(silent));if(!silent)toast('Warte auf deinen Standort …');return}
+ if(dist(me[0],me[1],N.start.lat,N.start.lon)>15000){if(!silent)toast('Du bist zu weit weg von Bad Köstritz');return}
+ const rem=HALTS.filter(h=>!S.done.includes('H'+h.n)).map(h=>({kind:'leg',to:h,lat:h.lat,lon:h.lon}))
+  .concat(reports.filter(r=>r.data.kind!=='container'&&r.data.state!=='fehlt'&&!S.done.includes('R'+r.id)).map(r=>({kind:'rep',r,lat:r.data.lat,lon:r.data.lon,to:{n:'+',street:r.data.street||'Neu gemeldet',ortsteil:r.data.ortsteil||'',lat:r.data.lat,lon:r.data.lon}})));
+ if(!rem.length){if(!silent)toast('Alle Halte erledigt');return}
+ busy=true;if(!silent)toast('Berechne die beste Route ab hier …');
+ try{
+  const pts=[me].concat(rem.map(x=>[x.lat,x.lon]));let C;
+  try{const t=await osrmJSON('https://router.project-osrm.org/table/v1/driving/'+pts.map(cstr).join(';')+'?annotations=duration,distance');C=t.distances.map((row,i)=>row.map((d,j)=>d+5*t.durations[i][j]))}
+  catch(e){C=pts.map(a=>pts.map(b=>dist(a[0],a[1],b[0],b[1])*1.4))}
+  const seq=solveOpen(C,pts.length).map(i=>rem[i-1]);
+  const wp=[me].concat(seq.map(x=>[x.lat,x.lon]),[[N.start.lat,N.start.lon]]);let rl=[];
+  for(let s0=0;s0<wp.length-1;s0+=40){const ch=wp.slice(s0,s0+41);const j=await osrmJSON('https://router.project-osrm.org/route/v1/driving/'+ch.map(cstr).join(';')+'?overview=false&steps=true&geometries=geojson');rl=rl.concat(j.routes[0].legs)}
+  const mk=lg=>{const steps=[],geom=[];lg.steps.forEach(st=>{geom.push(...st.geometry.coordinates.map(c=>[c[1],c[0]]));const [t,i]=instr(st);if(st.maneuver.type==='arrive')return;if(steps.length&&st.distance<1)return;steps.push({t,i,d:Math.round(st.distance),loc:[st.maneuver.location[1],st.maneuver.location[0]]})});return{geom,steps,dist:Math.round(lg.distance),dur:Math.round(lg.duration)}};
+  const out=seq.map((x,k)=>({...x,l:mk(rl[k])}));
+  out.push({kind:'leg',to:{n:'⌂',street:'Zurück zum Start: '+N.start.name,ortsteil:'Bad Köstritz',lat:N.start.lat,lon:N.start.lon,walk:0,bins:[],end:true},l:mk(rl[rl.length-1])});
+  const doneStops=T.filter(x=>S.done.includes(keyOf(x))&&!(x.kind==='leg'&&x.to.end)).map(x=>({...x,l:null}));
+  dyn=doneStops.concat(out);dynKm=out.reduce((a,x)=>a+x.l.dist,0);dynMin=out.reduce((a,x)=>a+x.l.dur,0);
+  T=dyn;S.curKey=keyOf(out[0]);save();setTab('tour');render(true);
+  toast(`Beste Route ab hier: ${out.length-1} Halte, ${(dynKm/1000).toFixed(1).replace('.',',')} km`)
+ }catch(e){if(!silent)toast('Route konnte nicht berechnet werden, kein Netz?')}
+ busy=false}
+function refreshTour(){T=dyn||tourStops();drawReports();render(false)}
 async function loadReports(){
  let local=[];try{local=(await col.page()).records||[]}catch(e){}
  local.forEach(r=>r.local=true);reports=local;refreshTour();
